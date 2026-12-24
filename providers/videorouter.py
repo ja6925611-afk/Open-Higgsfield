@@ -6,7 +6,9 @@ import asyncio
 import base64
 import json
 import os
+import re
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
@@ -19,13 +21,35 @@ BASE = os.environ.get("VIDEOROUTER_BASE_URL", "https://videorouter.sh").rstrip("
 MODELS = Path(__file__).with_name("videorouter_models.json")
 AUDIO = Path(__file__).with_name("videorouter_audio.json")
 TIMEOUT = httpx.Timeout(320.0, connect=15.0)     # an image can take several minutes
+# When the host you picked fails, VideoRouter tries the model's other hosts. None of them may cost more than this many
+# times the one you picked (the website's own default).
+MAX_FALLBACK_PRICE = 1.5
 
 
 def _message(data: object, status: int) -> str:
     error = data.get("error") if isinstance(data, dict) else None
     if isinstance(error, dict):
         error = error.get("message")
-    return str(error) if error else f"VideoRouter returned HTTP {status}"
+    # the website's advice names a setting this app does not have
+    return re.sub(r"Raise the limit under Studio Settings.*", "Pick that host in the model menu to use it.", str(error),
+                  flags=re.S) if error else f"VideoRouter returned HTTP {status}"
+
+
+def _price_limited(body: dict) -> dict:
+    """`body` with the fallback price limit, unless it already says how to pick a host."""
+    return body if "provider" in body else {**body, "provider": {"max_price": {"multiplier": MAX_FALLBACK_PRICE}}}
+
+
+def _current_prices(models: dict, now: datetime) -> dict:
+    """The model list as of `now`: `later` holds the rows whose price changes when a host's discount ends."""
+    for step in models.get("later", []):
+        if now < datetime.fromisoformat(step["from"]):
+            break
+        models = {**models, "tools": {**models["tools"], **step.get("tools", {})}}
+        for kind in ("video", "image"):
+            changed = {g["key"]: g for g in step.get(kind, [])}
+            models[kind] = [changed.get(g["key"], g) for g in models[kind]]
+    return models
 
 
 def _absolute(url: str) -> str:
@@ -106,10 +130,10 @@ class VideoRouter(Provider):
                              for v in changer["voices"]]
 
     def catalog(self, kind: str) -> list[dict]:
-        return self._models["image" if kind == "image" else "video"]
+        return _current_prices(self._models, datetime.now(timezone.utc))["image" if kind == "image" else "video"]
 
     def tool_models(self, tool: str) -> list[dict]:
-        return self._models["tools"].get(tool, [])
+        return _current_prices(self._models, datetime.now(timezone.utc))["tools"].get(tool, [])
 
     def options(self) -> dict:
         return self._models["task_pin_caps"]
@@ -140,7 +164,7 @@ class VideoRouter(Provider):
             raise ProviderError(_message(data, status), status)
 
     async def generate_image(self, key: str, body: dict) -> list[Output]:
-        status, data = await self._call(key, "POST", "/v1/images", json=body)
+        status, data = await self._call(key, "POST", "/v1/images", json=_price_limited(body))
         job = data.get("id") if status == 202 else None   # a slow image comes back as a job to poll
         deadline = time.monotonic() + 15 * 60
         while job and status == 202 and time.monotonic() < deadline:
@@ -154,7 +178,7 @@ class VideoRouter(Provider):
         return outputs
 
     async def start_video(self, key: str, body: dict) -> str:
-        data = await self._ok(key, "POST", "/v1/videos", json=body)
+        data = await self._ok(key, "POST", "/v1/videos", json=_price_limited(body))
         if not data.get("id"):
             raise ProviderError(_message(data, 502))
         return data["id"]

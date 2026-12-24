@@ -1317,6 +1317,8 @@
 "warm cinema prime lens with golden tones": "objectif fixe de cinéma chaleureux aux tons dorés",
 "warm guitar": "guitare chaleureuse",
 "with no estimate": "sans estimation",
+"{0} doesn't accept a start or end frame. Pick a different model to use one.": "{0} n’accepte pas d’image de début ou de fin. Choisissez un autre modèle pour en utiliser.",
+"{0} doesn't accept reference media. Pick a different model to use it.": "{0} n’accepte pas de médias de référence. Choisissez un autre modèle pour en utiliser.",
 "· Reference to Video": "· Référence vers vidéo",
 "× Text only": "× Texte uniquement",
 "● Start recording": "● Lancer l'enregistrement",
