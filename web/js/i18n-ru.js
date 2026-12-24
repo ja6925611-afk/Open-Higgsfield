@@ -1468,6 +1468,8 @@
 "warm cinema prime lens with golden tones": "тёплый кинообъектив с золотистыми тонами",
 "warm guitar": "тёплая гитара",
 "with no estimate": "без оценки",
+"{0} doesn't accept a start or end frame. Pick a different model to use one.": "{0} не поддерживает начальный и конечный кадры. Выберите другую модель.",
+"{0} doesn't accept reference media. Pick a different model to use it.": "{0} не поддерживает референсные медиа. Выберите другую модель.",
 "· Reference to Video": "· Референс в видео",
 "× Text only": "× Только текст",
 "● Start recording": "● Начать запись",

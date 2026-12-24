@@ -1485,6 +1485,8 @@
 "warm cinema prime lens with golden tones": "暖调电影定焦镜头，金色色调",
 "warm guitar": "温暖的吉他",
 "with no estimate": "无预估",
+"{0} doesn't accept a start or end frame. Pick a different model to use one.": "{0} 不支持首帧/尾帧。请换一个模型再使用。",
+"{0} doesn't accept reference media. Pick a different model to use it.": "{0} 不支持参考素材。请换一个模型再使用。",
 "· Reference to Video": "· 参考生视频",
 "× Text only": "× 仅文字",
 "● Start recording": "● 开始录制",

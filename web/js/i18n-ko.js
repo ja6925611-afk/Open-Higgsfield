@@ -1400,6 +1400,8 @@
 "warm cinema prime lens with golden tones": "황금빛 톤의 따뜻한 시네마 프라임 렌즈",
 "warm guitar": "따뜻한 기타",
 "with no estimate": "예상 없음",
+"{0} doesn't accept a start or end frame. Pick a different model to use one.": "{0}은(는) 시작/종료 프레임을 지원하지 않습니다. 다른 모델을 선택하세요.",
+"{0} doesn't accept reference media. Pick a different model to use it.": "{0}은(는) 참조 미디어를 지원하지 않습니다. 다른 모델을 선택하세요.",
 "· Reference to Video": "· 참조 영상 생성",
 "× Text only": "× 텍스트만",
 "● Start recording": "● 녹음 시작",

@@ -1472,6 +1472,8 @@
 "warm cinema prime lens with golden tones": "黄金色のトーンが特徴の、温かみのあるシネマ単焦点レンズ",
 "warm guitar": "温かいギター",
 "with no estimate": "見積もりなし",
+"{0} doesn't accept a start or end frame. Pick a different model to use one.": "{0} は開始/終了フレームに対応していません。別のモデルを選択してください。",
+"{0} doesn't accept reference media. Pick a different model to use it.": "{0} は参照メディアに対応していません。別のモデルを選択してください。",
 "· Reference to Video": "· 参照から動画",
 "× Text only": "× テキストのみ",
 "● Start recording": "● 録音を開始",

@@ -3334,6 +3334,16 @@ function stTileClick(which, btn) {
     stShowErr("Remove the reference media (×) before adding a start or end frame.");
     return;
   }
+  var need = which === "ref" ? "reference_to_video" : "image_to_video";
+  var cat = ST.model && (ST.catalogs[ST.kind] || []).find(function(g) {
+    return g.key === ST.model.key;
+  });
+  if (cat && !cat.providers.some(function(p) {
+    return p.modes.indexOf(need) !== -1;
+  })) {
+    stShowErr((which === "ref" ? "{model} doesn't accept reference media. Pick a different model to use it." : "{model} doesn't accept a start or end frame. Pick a different model to use one.").replace("{model}", ST.model.label));
+    return;
+  }
   if (which === "end") {
     stEnsureMode("image_to_video", function() {
       var f = document.getElementById("stEndFile");

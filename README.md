@@ -42,7 +42,7 @@ Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/ap
 | | What is supported |
 |---|---|
 | **Image** | Text to image and edit with reference pictures (GPT Image, FLUX.3, Seedream 5.5, Nano Banana, Qwen-Image, Ideogram and more), upscale |
-| **Video** | Text, image (start and end frame) and reference to video (Seedance 2.5, Kling 4.0, Veo 3.1, Wan 2.5, MiniMax H3, Hailuo, Vidu, PixVerse and more); edit, extend, upscale, motion control, remix, lip sync, face swap |
+| **Video** | Text, image (start and end frame) and reference to video (Seedance 2.6, Kling 4.5 Preview, Muse Video 2, Veo 3.1, Wan 3.0, HappyWan, MiniMax H3, Hailuo, Vidu, PixVerse V7 and more); edit, extend, upscale, motion control, remix, lip sync, face swap |
 | **Audio** | Text to speech (82 voices), voice cloning, voice changer (a recording or live), music |
 | **Apps** | AI Agent, Ads, Marketing, Shorts and Faceless studios, Workflows, AI Clipping, AI Influencer, Vibe Motion |
 | **Cloud APIs (your own key)** | [VideoRouter](https://videorouter.sh/api-keys) (everything), [OpenRouter](https://openrouter.ai/keys) (pictures, video, AI Clipping), [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) (pictures, video). The [provider table](#pick-your-api-provider) lists what each one covers |
@@ -228,11 +228,11 @@ Counts are from the model catalog that ships with the app (one entry per model; 
 
 | Category | Models | Examples |
 |---|---|---|
-| Text to image | 150 | gpt-image-1, FLUX.3 Image, Seedream 5.5, Nano Banana 2.1, Qwen-Image 2.0, Ideogram 4.6 |
-| Image to image (edit with reference pictures) | 103 | the same families, with the models that take reference pictures |
-| Text to video | 90 | Seedance 2.5, Kling 4.0, Veo 3.1, Wan 2.5, MiniMax H3, Hailuo 2.3, Vidu Q3, PixVerse V6 |
-| Image to video (start and end frame) | 75 | the same families |
-| Reference to video (people and objects from your photos, videos and audio) | 34 | the models that accept references |
+| Text to image | 150 | gpt-image-1, FLUX.3 Image, Seedream 5.5, Nano Banana 3, Muse Image 2, Qwen-Image 2.0, Ideogram 4.6 |
+| Image to image (edit with reference pictures) | 106 | the same families, with the models that take reference pictures |
+| Text to video | 99 | Seedance 2.6, Kling 4.5 Preview, Muse Video 2, Veo 3.1, Wan 3.0, HappyWan, MiniMax H3, Hailuo 2.3, Vidu Q3, PixVerse V7 |
+| Image to video (start and end frame) | 83 | the same families |
+| Reference to video (people and objects from your photos, videos and audio) | 44 | the models that accept references |
 | Audio | 82 voices, 2 music, 4 voice-changer and 2 voice-clone models | text to speech, music, voice changer, cloning |
 | On your own computer | 12 | Z-Image, Stable Diffusion 1.5 and SDXL, MiniMax H3, Wan 2.2, LTX (see below) |
 
