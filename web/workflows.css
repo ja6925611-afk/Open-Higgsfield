@@ -1,4 +1,6 @@
 [hidden]{display:none!important}
+.wf-shell,.wf,.wf-main{min-width:0;max-width:100%}
+.wf-shell{width:100%;box-sizing:border-box}
 .wf{width:100%;box-sizing:border-box;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1180px;margin:0 auto;padding:28px 24px 80px}
 .wf h1{margin:0 0 6px;font-size:26px}
 .wf h3{margin:22px 0 8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-faint)}
