@@ -42,6 +42,8 @@ Then choose a local video model and download its weights. Wan 2.2 TI2V-5B is the
 
 Alternatively, install Wan2GP separately and configure its local folder in the app. The Wan2GP path is a bridge to that independently installed engine; it is not bundled or installed automatically by this repository.
 
+**Important audio distinction:** Wan 2.2 TI2V-5B produces video frames, not a speech/music soundtrack. The app's FFmpeg conversion does not invent audio. Use the optional offline eSpeak NG voiceover for a separate WAV track, or select an audio-capable local model such as MiniMax H3 / LTX only after checking its much larger resource needs and license. H3/LTX model audio support does not make the separate voice-cloning, voice-conversion or music-generation endpoints local.
+
 ## Persistence and restart behavior
 
 The library stores local video request data while a job is running. If the app process stops unexpectedly, it re-queues the same request on the next local startup, provided the model and its referenced input files are still available. This restarts inference from the beginning; it does **not** restore GPU memory or resume an internal model checkpoint. A request is cleared from the recovery payload after success or failure.

@@ -703,7 +703,7 @@ async def _run(command: list[str], log_file: Path) -> None:
 
 
 async def generate_video(job: dict) -> Output:
-    """One video with sound, as an MP4. Takes minutes, and waits for the generation before it."""
+    """Generate one model-dependent MP4. Audio is present only when the selected model produces it."""
     if job.get("engine") == "wan2gp":
         async with _generating:
             return await wan2gp.run(job["slug"], job)
