@@ -11,7 +11,7 @@
 .wf-list li button{width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;color:inherit;font-size:13.5px;cursor:pointer}
 .wf-list li button:hover,.wf-list li.on button{background:var(--surface-3)}
 .wf-list .empty{padding:6px 10px;font-size:13px;color:var(--text-faint)}
-.wf-bar{display:flex;gap:10px;margin-bottom:16px}
+.wf-bar{display:flex;gap:10px;margin-bottom:16px;min-width:0}.wf-bar input{min-width:0;width:100%;box-sizing:border-box}
 .wf-bar input{flex:1;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--border-2);background:var(--surface-2);color:inherit;font-size:14px}
 .wf-step{margin-bottom:14px;padding:16px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
 .wf-step.run{border-color:var(--accent,#8b7bff)}.wf-step.bad{border-color:#d9534f}
@@ -35,4 +35,4 @@
 @media (max-width:820px){.wf{grid-template-columns:1fr}}
 
 /* Narrow screens have less than the viewport width because the studio shell keeps its rail. */
-@media(max-width:560px){.wf{padding:20px 14px 64px;grid-template-columns:minmax(0,1fr)}.wf>*{min-width:0}.wf-row label.grow{min-width:0}.wf-vars{grid-template-columns:minmax(0,1fr)}.wf-vars label,.wf-vars input{min-width:0;max-width:100%}.wf-step select,.wf-run input[type=text]{min-width:0;max-width:100%}.wf-step,.wf-run{min-width:0}}
+@media(max-width:560px){.wf{padding:20px 14px 64px;grid-template-columns:minmax(0,1fr)}.wf>*{min-width:0}.wf-row label.grow{min-width:0;flex:1 1 100%}.wf-vars{grid-template-columns:minmax(0,1fr)}.wf-vars label,.wf-vars input{min-width:0;max-width:100%}.wf-step select,.wf-run input[type=text]{min-width:0;max-width:100%}.wf-step,.wf-run{min-width:0}}
