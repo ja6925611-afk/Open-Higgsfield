@@ -2,6 +2,8 @@
 
 Open Higgsfield's interface and Python package are MIT-licensed. The application can generate some images and videos locally without an API key or a per-generation service charge. Local inference is optional: it uses the computer's own CPU/GPU, memory, disk, electricity and network connection.
 
+**Android constraint:** an Android phone can open the web interface when it can reach the app server, but the local image/video models run on the machine hosting Open Higgsfield. The phone itself is not a practical Wan 2.2 TI2V-5B host. This repository does not include a free hosted GPU, so Android-only users need a separate computer they control or an actually available free GPU service; no such service is guaranteed here.
+
 ## What is genuinely local
 
 | Capability | Local path in this branch | API key | Practical note |
