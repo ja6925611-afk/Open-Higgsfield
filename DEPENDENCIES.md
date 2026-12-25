@@ -12,7 +12,7 @@ Checked against the dependency declarations and upstream package metadata on 26 
 | python-multipart | python-multipart >=0.0.9 | Apache-2.0 | File uploads |
 | websockets | websockets >=13 | BSD-3-Clause | Provider live audio sessions |
 | pypdf | pypdf >=4 | BSD-3-Clause | Reading PDF prompt/script inputs |
-| Pillow | Pillow >=10 | HPND | Image processing |
+| Pillow | Pillow >=10 | MIT-CMU | Image processing |
 | stable-diffusion-cpp-python | stable-diffusion-cpp-python ==0.4.7 (optional) | MIT | Optional local image engine binding |
 
 The runtime requirements use lower bounds rather than a fully pinned lockfile. The exact transitive dependency versions therefore vary by installation date. Review the generated CI license inventory and pip-audit output for the resolved versions; do not treat this direct-dependency table as a complete transitive SBOM.
