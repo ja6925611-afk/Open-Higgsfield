@@ -31,6 +31,12 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(i18n_audit.classify("OmniHuman 2.0 (Atlas, default)",{}, "js:string-candidate")[0],"brand_model")
   self.assertEqual(i18n_audit.classify("DOMContentLoaded",{}, "js:string-candidate")[0],"technical")
   self.assertEqual(i18n_audit.classify("btn btn-accent",{}, "js:string-candidate")[0],"technical")
+ def test_html_attribute_fragments_and_internal_ids_are_excluded(self):
+  self.assertEqual(i18n_audit.classify('data-id="x" loading="lazy"/>',{}, "js:string-candidate")[0],"technical")
+  self.assertEqual(i18n_audit.classify("calc(100vh - 2rem)",{}, "js:string-candidate")[0],"technical")
+  self.assertEqual(i18n_audit.classify("FilterPop",{}, "js:string-candidate")[0],"technical")
+  self.assertEqual(i18n_audit.classify("Fal",{}, "js:string-candidate")[0],"brand_model")
+  self.assertEqual(i18n_audit.classify("Share this song, with its prompt, to the Creator Community",{}, "js:dom-sink-candidate")[0],"human_review")
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
