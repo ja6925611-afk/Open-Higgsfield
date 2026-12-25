@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import tempfile
 import unittest
@@ -9,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 
 import hosted
 import library
+import app
 
 
 class LocalJobRecoveryTests(unittest.TestCase):
@@ -58,6 +60,29 @@ class LocalJobRecoveryTests(unittest.TestCase):
         self.assertEqual(library.creation_by_id(remote_id)["running"], 0)
         self.assertEqual(library.creation_by_id(remote_id)["status"], 500)
         self.assertIn("restarted", library.creation_by_id(remote_id)["error"])
+
+    def test_requeue_reuses_existing_creation_without_creating_a_duplicate(self):
+        body = {"model": "local/wan2.2-ti2v-5b", "prompt": "A quiet harbour"}
+        job_id = "local-recovered-job"
+        creation_id = library.add_creation(
+            provider="local", mode="video", body=body, params=None, tool="",
+            running=True, job_id=job_id, status=202,
+        )
+
+        async def fake_make(_creation_id, _job):
+            return None
+
+        async def run():
+            with patch.object(app.localgen, "video_job", return_value={"test": True}):
+                with patch.object(app, "make_local_video", new=fake_make):
+                    result = app.start_local_video(body, creation_id=creation_id, job_id=job_id)
+                    await asyncio.sleep(0)
+                    return result
+
+        result = asyncio.run(run())
+        self.assertEqual(result["id"], job_id)
+        self.assertEqual(len(library.list_creations(limit=10, offset=0, modes=("video",))), 1)
+        self.assertEqual(library.creation_by_id(creation_id)["running"], 1)
 
     def test_finished_local_video_clears_private_request_payload(self):
         body = {"model": "local/wan2.2-ti2v-5b", "prompt": "Private prompt"}
