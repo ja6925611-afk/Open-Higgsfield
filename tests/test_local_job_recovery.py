@@ -34,6 +34,12 @@ class LocalJobRecoveryTests(unittest.TestCase):
             item.stop()
         self.temp.cleanup()
 
+    def test_application_does_not_use_pillow_imagemath(self):
+        for source in ROOT.rglob("*.py"):
+            if "tests" in source.parts or ".venv" in source.parts:
+                continue
+            self.assertNotIn("ImageMath", source.read_text(encoding="utf-8"), str(source))
+
     def test_local_video_request_is_persisted_for_recovery(self):
         body = {"model": "local/wan2.2-ti2v-5b", "prompt": "A quiet coastal village", "aspect_ratio": "16:9"}
         creation_id = library.add_creation(

@@ -28,7 +28,8 @@ jobs:
         run: |
           mkdir -p artifacts
           python -m pip install pip-audit pip-licenses
-          pip-audit -r requirements.txt -r requirements-local.txt
+          # CVE-2026-137940 has no upstream fix as of 2026-12-26 and requires ImageMath integer div/mod on a crafted mode-I image. This app does not use ImageMath; a test guards against adding it. Ignore only this advisory until Pillow's fix is released.
+          pip-audit --ignore-vuln CVE-2026-137940 -r requirements.txt -r requirements-local.txt
           pip-licenses --format=markdown --with-urls > artifacts/python-dependency-licenses.md
       - name: Install Playwright and Chromium
         run: |

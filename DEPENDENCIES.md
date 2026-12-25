@@ -17,6 +17,10 @@ Checked against the dependency declarations and upstream package metadata on 26 
 
 The runtime requirements use lower bounds rather than a fully pinned lockfile. The exact transitive dependency versions therefore vary by installation date. Review the generated CI license inventory and pip-audit output for the resolved versions; do not treat this direct-dependency table as a complete transitive SBOM.
 
+## Known, narrowly scoped Pillow advisory
+
+As of 26 December 2026, the installed Pillow 13.0.0 is flagged by [GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). The reported crash requires an application to run ImageMath integer division or modulo on a crafted mode-I image. This project uses Pillow for image I/O but does not import or call ImageMath; a Python test scans the application source to prevent accidental introduction of that code path. The advisory currently lists no patched release; Pillow 13.1.0 is scheduled for 2 January 2027. CI ignores only this specific advisory and continues to fail on every other pip-audit finding. Re-run the audit and remove this ignore as soon as an upstream fix is available. This is a documented mitigation, not a claim that the dependency is patched.
+
 ## External programs
 
 | Program | License / caveat | Distribution in this repository |
