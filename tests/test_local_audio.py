@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT))
 import audio_routes
 import hosted
 import library
+from providers import ProviderError
 
 
 class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
@@ -57,7 +58,7 @@ class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_local_tts_rejects_unsupported_voice(self):
         with patch.object(audio_routes.shutil, "which", return_value="/usr/bin/espeak-ng"):
-            with self.assertRaises(Exception):
+            with self.assertRaises(ProviderError):
                 await audio_routes._local_espeak_tts("hello", "not-a-real-voice")
 
     async def test_local_tts_requires_installed_engine(self):
