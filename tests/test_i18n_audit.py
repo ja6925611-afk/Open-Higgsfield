@@ -46,7 +46,7 @@ class AuditTests(unittest.TestCase):
   from pathlib import Path
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder)/"routes.py"
-   p.write_text('raise ProviderError("Pick a model.", 400)\\nreturn error(400, f"Missing file {name}")\\nraise HTTPException(status_code=400, detail="Upload failed.")',encoding="utf-8")
+   p.write_text('raise ProviderError("Pick a model.", 400)\nreturn error(400, f"Missing file {name}")\nraise HTTPException(status_code=400, detail="Upload failed.")',encoding="utf-8")
    rows=i18n_audit.scan_python_file(p)
   texts={x["text"]:x["source_type"] for x in rows}
   self.assertEqual(texts["Pick a model."],"python-error")
