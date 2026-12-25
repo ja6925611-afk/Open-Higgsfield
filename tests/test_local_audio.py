@@ -68,9 +68,9 @@ class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as folder:
             fake = Path(folder) / "fake-espeak"
             fake.write_text(
-                "#!/usr/bin/env python3\\n"
-                "print('Pty Language Age/Gender VoiceName File')\\n"
-                "print(' 5 en-us M english en-us')\\n",
+                "#!/usr/bin/env python3\n"
+                "print('Pty Language Age/Gender VoiceName File')\n"
+                "print(' 5 en-us M english en-us')\n",
                 encoding="utf-8",
             )
             fake.chmod(0o755)
@@ -92,7 +92,7 @@ class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_local_tts_requires_installed_engine(self):
         with patch.object(audio_routes.shutil, "which", return_value=None):
-            with self.assertRaises(Exception):
+            with self.assertRaises(ProviderError):
                 await audio_routes._local_espeak_tts("hello", "en-us")
 
 
