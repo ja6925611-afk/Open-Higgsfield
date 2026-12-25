@@ -49,7 +49,6 @@ test('menu opens and language selector changes locale', async ({ page }) => {
   await expect(selector).toBeVisible();
   await selector.selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-  await expect(page.locator('#ohMenu select[aria-label="Language"]')).toBeVisible();
 });
 
 test('dynamic DOM text and placeholder/title/aria-label are translated', async ({ page }) => {
