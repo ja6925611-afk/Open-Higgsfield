@@ -40,11 +40,11 @@
       var rtl = document.createElement("style");
       rtl.id = "oh-rtl-style";
       rtl.textContent = `
-        html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }
+        html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }\n        html[dir="rtl"] body { padding-right: var(--sb-w); }
         html[dir="rtl"] body { text-align: start; font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
         html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] button, html[dir="rtl"] select { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
         html[dir="rtl"] aside, html[dir="rtl"] #sb { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border-subtle); }
-        html[dir="rtl"] main { margin-left: 0; margin-right: var(--sb-w); }
+        html[dir="rtl"] main { margin: 0; }
         html[dir="rtl"] #setNav, html[dir="rtl"] #devNav { left: auto; right: var(--sb-w); border-right: 0; border-left: 1px solid var(--border); }
         html[dir="rtl"][data-shell="settings"] main, html[dir="rtl"][data-shell="developer"] main { margin-left: 0; margin-right: calc(var(--sb-w) + var(--set-w)); }
         html[dir="rtl"] .umenu { left: auto; right: calc(var(--sb-w) + 8px); }
@@ -63,7 +63,7 @@
         html[dir="rtl"] .stats, html[dir="rtl"] .grid { direction: rtl; }
         html[dir="rtl"] .umenu .um-item { text-align: right; }
         @media (max-width: 820px) {
-          html[dir="rtl"] main { margin-right: var(--sb-w); }
+          html[dir="rtl"] main { margin: 0; }
           html[dir="rtl"] .content { padding: 18px 14px 64px; }
           html[dir="rtl"] .topbar { padding-left: 12px; padding-right: 12px; gap: 8px; }
           html[dir="rtl"] .vnav { min-width: 0; }
