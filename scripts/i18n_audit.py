@@ -55,17 +55,41 @@ def classify(s,t,src):
  if re.search(r"\{\d+\}|\b(error|failed|loading|working|wait|generat)\b",s,re.I): return "human_review","dynamic candidate; review in runtime context"
  return "untranslated","no exact Arabic dictionary key"
 def scan_python_file(path):
+ import ast
  src=path.read_text(encoding="utf-8",errors="replace")
  try: name=str(path.relative_to(ROOT))
  except ValueError: name=path.name
+ try: tree=ast.parse(src)
+ except SyntaxError: return []
  rows=[]
- for pattern in PY_ERROR_PATTERNS:
-  for m in pattern.finditer(src):
-   s=norm(m.group(1))
-   if not readable(re.sub(r"\{[^{}]+\}","{0}",s)): continue
+ def literal(node):
+  if isinstance(node,ast.Constant) and isinstance(node.value,str): return node.value
+  if isinstance(node,ast.JoinedStr):
+   out=""
+   for value in node.values:
+    if isinstance(value,ast.Constant) and isinstance(value.value,str): out+=value.value
+    elif isinstance(value,ast.FormattedValue): out+="{"+(value.format_spec.values[0].value if value.format_spec and value.format_spec.values and isinstance(value.format_spec.values[0],ast.Constant) else "0")+"}"
+   return out
+  return None
+ for node in ast.walk(tree):
+  if not isinstance(node,ast.Call): continue
+  fn=node.func.id if isinstance(node.func,ast.Name) else node.func.attr if isinstance(node.func,ast.Attribute) else ""
+  candidates=[]
+  if fn in {"ProviderError","error","HTTPException"}:
+   candidates=node.args[:2] if fn=="error" else node.args[:1]
+   if fn=="HTTPException":
+    candidates=[kw.value for kw in node.keywords if kw.arg=="detail"]
+  elif fn=="JSONResponse":
+   candidates=[node.args[0]] if node.args else []
+  for candidate in candidates:
+   s=literal(candidate)
+   if s is None: continue
+   s=norm(s)
+   if not readable(re.sub(r"\{[^{}]+\}","value",s)): continue
    kind="python-error-dynamic" if "{" in s or "}" in s else "python-error"
-   rows.append({"text":s,"file":name,"source_type":kind,"line":src.count("\n",0,m.start())+1})
+   rows.append({"text":s,"file":name,"source_type":kind,"line":node.lineno})
  return rows
+
 def scan():
  t=table_ar(); rec={}
  for p in PAGES:
