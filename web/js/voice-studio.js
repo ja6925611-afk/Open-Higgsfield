@@ -353,10 +353,11 @@ function vstConfirmVoiceModal() {
 
 function vstRenderVoiceLabel() {
   var ml = document.getElementById("vstModelLbl");
-  if (ml) ml.textContent = VST.voice.model || "";
+  var modelLabel = VST.voice.model === "local/espeak-ng" ? "eSpeak NG · Offline" : (VST.voice.model || "");
+  if (ml) ml.textContent = modelLabel;
   document.getElementById("vstVoiceLbl").textContent = VST.voice.label;
   var sub = document.getElementById("vstVoiceSub");
-  if (sub) sub.textContent = VST.voice.model || "";
+  if (sub) sub.textContent = modelLabel;
 }
 
 var _vstPreviewAudio = null;
