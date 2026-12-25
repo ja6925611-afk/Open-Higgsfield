@@ -31,3 +31,6 @@
 .wf-status{margin-left:12px;font-size:13px;color:var(--text-muted)}
 .wf-note{margin:12px 0 0;font-size:12px;color:var(--text-faint)}
 @media (max-width:820px){.wf{grid-template-columns:1fr}}
+
+/* Narrow screens have less than the viewport width because the studio shell keeps its rail. */
+@media(max-width:560px){.wf{padding:20px 14px 64px;grid-template-columns:minmax(0,1fr)}.wf>*{min-width:0}.wf-row label.grow{min-width:0}.wf-vars{grid-template-columns:minmax(0,1fr)}.wf-vars label,.wf-vars input{min-width:0;max-width:100%}.wf-step select,.wf-run input[type=text]{min-width:0;max-width:100%}.wf-step,.wf-run{min-width:0}}
