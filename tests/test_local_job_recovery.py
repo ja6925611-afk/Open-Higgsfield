@@ -1,4 +1,5 @@
 import asyncio
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -33,6 +34,15 @@ class LocalJobRecoveryTests(unittest.TestCase):
         for item in reversed(self.patches):
             item.stop()
         self.temp.cleanup()
+
+    def test_local_video_smoke_script_help(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "smoke_local_video.py"), "--help"],
+            capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--seconds", result.stdout)
+        self.assertIn("--base-url", result.stdout)
 
     def test_application_does_not_use_pillow_imagemath(self):
         for source in ROOT.rglob("*.py"):
