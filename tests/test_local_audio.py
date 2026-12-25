@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import audio_routes
+import app
 import hosted
 import library
 from providers import ProviderError
@@ -60,6 +61,10 @@ class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(audio_routes.shutil, "which", return_value="/usr/bin/espeak-ng"):
             with self.assertRaises(ProviderError):
                 await audio_routes._local_espeak_tts("hello", "not-a-real-voice")
+
+    def test_offline_tts_is_not_blocked_by_api_key_gate(self):
+        self.assertIsNone(app.NEEDS_KEY.match("POST /studio/api/pet-lipsync/tts"))
+        self.assertIsNotNone(app.NEEDS_KEY.match("POST /studio/api/pet-lipsync/song"))
 
     async def test_local_tts_requires_installed_engine(self):
         with patch.object(audio_routes.shutil, "which", return_value=None):
