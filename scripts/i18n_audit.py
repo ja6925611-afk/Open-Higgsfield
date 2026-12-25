@@ -6,8 +6,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/"web"; PAGES=[WEB/"index.html",*sorted((WEB/"pages").glob("*.html"))]
 ATTRS={"placeholder","title","aria-label","alt"}; SKIP={"script","style","code","pre","noscript"}
 TECH=re.compile(r"^(API|GPU|CPU|RAM|VRAM|FFmpeg|HTML|CSS|JavaScript|Python|JSON|HTTP|HTTPS|MCP|CLI|SSH|URL|MP4|MOV|PNG|JPG|SVG|WebSocket|CUDA|H\.264|9:16|16:9|480p|720p|1080p)([\s\d./:+-].*)?$",re.I)
-BRAND=re.compile(r"\b(Open Higgsfield|Nano Banana(?: Pro| 3| 2\.1)?|Seed Audio 1\.5|Wan\s?2\.[12]|Kling|Veo|Seedance|ByteDance|Topaz|FLUX|Qwen|GPT|OpenAI|Google|Anthropic|Claude|Codex|ComfyUI|Hugging Face|YouTube|GitHub|Discord|TikTok)\b",re.I)
+BRAND=re.compile(r"\b(Open Higgsfield|Nano Banana(?: Pro| 3| 2\.1)?|Seed Audio 1\.5|H3 Max Lip Sync|OmniHuman|InfiniteTalk|HeyGen|Sync Lipsync|Vidu|SkyReels|VEED|LongCat|P-Video|Genjutsu|WaveSpeed|OpenSand|SandBase|Atlas Cloud|MachGen|SoCheap|OpenRouter|VideoRouter|Vercel|Suno|MiniMax|Mureka|StepFun|Artificial Analysis|Wan2GP|Wan\s?2\.[12]|Kling|Veo|Seedance|ByteDance|Topaz|FLUX|Qwen|GPT|OpenAI|Google|Anthropic|Claude|Codex|ComfyUI|Hugging Face|YouTube|GitHub|Discord|TikTok)\b",re.I)
 VOICE_NAMES={"Alloy","Toby","Griffin","Jolene","Marian","Kyle"}
+JS_TOKENS={"Escape","Enter","ArrowDown","ArrowUp","Home","End","Tab","DOMContentLoaded","noopener noreferrer","Video1","Btn","curl -fsSL","-- python3 /path/to/oh.py mcp","tm cur"}
 CODE_TOKEN=re.compile(r"^(?:#[0-9a-fA-F]{6}|EN\s*→|tts-\d+|[a-z][a-z0-9]*_[a-z0-9_]*(?:,\s*[a-z][a-z0-9]*_[a-z0-9_]*)*|[a-z][a-z0-9]*[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9_]{2,})$")
 JS_NON_TEXT=re.compile(r"^(?:[/#.<\[]|(?:aria|data)-[a-z0-9-]+$|[A-Za-z0-9_.-]+/[A-Za-z0-9_.+-]+$|[A-Za-z0-9_.-]+\.(?:js|css|html|png|jpg|svg|mp3|wav|mp4)$|[A-Za-z0-9_-]+-[A-Za-z0-9_-]+$)")
 BT=chr(96); LIT=re.compile(r'"((?:\\.|[^"\\])*)"|\'((?:\\.|[^\'\\])*)\'|'+re.escape(BT)+r'((?:\\.|[^'+re.escape(BT)+r'\\])*)'+re.escape(BT))
@@ -41,7 +42,7 @@ def classify(s,t,src):
  if BRAND.search(s) or s in VOICE_NAMES: return "brand_model","brand/model/voice name; excluded"
  if CODE_TOKEN.fullmatch(s) or ("_" in s and re.fullmatch(r"[a-z0-9_, ]+",s)) or s in {"✦ Aa",">_ MCP","EN →","#FFFFFF"} or TECH.fullmatch(s) or (re.fullmatch(r"[A-Z0-9 ._:/+-]{2,24}",s) and not re.search(r"[a-z]",s)): return "technical","technical/decorative/API token; excluded"
  if src.startswith("js:"):
-  if CODE_TOKEN.fullmatch(s) or JS_NON_TEXT.match(s) or ("<" in s and ">" in s) or (" " not in s and s.islower()): return "technical","code, selector, enum or protocol token; excluded"
+  if CODE_TOKEN.fullmatch(s) or JS_NON_TEXT.match(s) or s in JS_TOKENS or ("<" in s and ">" in s) or (" " not in s and s.islower()) or (re.fullmatch(r"(?:[a-z0-9_-]+\\s+)+[a-z0-9_-]+",s) and any("-" in w or "_" in w for w in s.split())) or re.fullmatch(r"[MmLlHhVvCcSsQqTtAaZz0-9., -]+",s): return "technical","code, selector, enum or protocol token; excluded"
   return "human_review","dynamic text candidate; review in runtime context"
  if re.search(r"\{\d+\}|\b(error|failed|loading|working|wait|generat)\b",s,re.I): return "human_review","dynamic candidate; review in runtime context"
  return "untranslated","no exact Arabic dictionary key"

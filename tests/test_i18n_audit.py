@@ -26,6 +26,11 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(i18n_audit.classify("stroke-width=\"2\" <path>",{}, "js:dom-sink-candidate")[0],"technical")
   self.assertEqual(i18n_audit.classify("Upload failed.",{}, "js:dom-sink-candidate")[0],"human_review")
   self.assertEqual(i18n_audit.classify("A heavy build doesn't go with a tall height.",{}, "js:string-candidate")[0],"human_review")
+ def test_model_names_and_dom_events_are_excluded(self):
+  self.assertEqual(i18n_audit.classify("H3 Max Lip Sync (default)",{}, "js:string-candidate")[0],"brand_model")
+  self.assertEqual(i18n_audit.classify("OmniHuman 2.0 (Atlas, default)",{}, "js:string-candidate")[0],"brand_model")
+  self.assertEqual(i18n_audit.classify("DOMContentLoaded",{}, "js:string-candidate")[0],"technical")
+  self.assertEqual(i18n_audit.classify("btn btn-accent",{}, "js:string-candidate")[0],"technical")
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
