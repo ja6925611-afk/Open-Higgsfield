@@ -8,6 +8,11 @@ class AuditTests(unittest.TestCase):
  def test_arabic_values(self):
   t=i18n_audit.table_ar(); self.assertTrue(t)
   self.assertTrue(all(str(v).strip() and any(chr(0x0600)<=c<=chr(0x06ff) for c in str(v)) for v in t.values()))
+ def test_brand_and_decorative_tokens(self):
+  self.assertEqual(i18n_audit.classify("Open Higgsfield",{}, "html-text")[0],"brand_model")
+  self.assertEqual(i18n_audit.classify("Nano Banana Pro",{}, "html-text")[0],"brand_model")
+  self.assertEqual(i18n_audit.classify("✦ Aa",{}, "html-text")[0],"technical")
+  self.assertEqual(i18n_audit.classify(">_ MCP",{}, "html-text")[0],"technical")
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
