@@ -25,6 +25,17 @@
   document.documentElement.lang = HTML_LANG[lang] || lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.documentElement.dataset.direction = lang === "ar" ? "rtl" : "ltr";
+  // Keep the shared navigation inside the viewport in both English and RTL locales.
+  var mobileNav = document.createElement("style");
+  mobileNav.id = "oh-mobile-nav-style";
+  mobileNav.textContent = `
+    @media (max-width: 820px) {
+      .topbar { min-width: 0; overflow-x: clip; }
+      .vnav { min-width: 0; flex: 1 1 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+      .vnav .vn-item { flex: 0 0 auto; }
+    }
+  `;
+  document.head.appendChild(mobileNav);
   window.ohSetLang = function(code) { try { localStorage.setItem(KEY, code); } catch (e) {} location.reload(); };
 
   var exact = {}, patterns = [];
