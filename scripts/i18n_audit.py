@@ -62,7 +62,7 @@ def scan_python_file(path):
  for pattern in PY_ERROR_PATTERNS:
   for m in pattern.finditer(src):
    s=norm(m.group(1))
-   if not readable(s): continue
+   if not readable(re.sub(r"\{[^{}]+\}","{0}",s)): continue
    kind="python-error-dynamic" if "{" in s or "}" in s else "python-error"
    rows.append({"text":s,"file":name,"source_type":kind,"line":src.count("\n",0,m.start())+1})
  return rows
