@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import functools
 import logging
 import shutil
+import subprocess
 import tempfile
 import time
 import uuid
@@ -49,13 +51,15 @@ async def speech_options(request: Request):
                "preview_url": v["sample_url"]} for v in library.list_voices(provider.id)]
     preset = [{**v, "source": "public", "preview_url": None} for v in provider.audio().get("speech_voices", [])]
     local = []
-    if shutil.which("espeak-ng") or shutil.which("espeak"):
-        local = [
-            {"id": "local-espeak-ar", "label": "Arabic · Offline (eSpeak NG)", "model": "local/espeak-ng",
-             "voice": "ar", "source": "public", "preview_url": None},
-            {"id": "local-espeak-en", "label": "English · Offline (eSpeak NG)", "model": "local/espeak-ng",
-             "voice": "en-us", "source": "public", "preview_url": None},
-        ]
+    executable, available_voices = _espeak_info()
+    if executable:
+        if "ar" in available_voices:
+            local.append({"id": "local-espeak-ar", "label": "Arabic · Offline (eSpeak NG)", "model": "local/espeak-ng",
+                          "voice": "ar", "source": "public", "preview_url": None})
+        if "en-us" in available_voices or "en" in available_voices:
+            local.append({"id": "local-espeak-en", "label": "English · Offline (eSpeak NG)", "model": "local/espeak-ng",
+                          "voice": "en-us" if "en-us" in available_voices else "en", "source": "public",
+                          "preview_url": None})
     return {"voices": local + preset + cloned, "song_styles": [{"id": s["id"], "label": s["label"]} for s in songs.STYLES],
             "photo_presets": [], "avatar_photo_presets": []}
 
@@ -75,13 +79,31 @@ async def lipsync_song(request: Request):
     return {"url": library.save_file(await songs.trim(path.read_bytes()), "audio/mpeg")}
 
 
-async def _local_espeak_tts(text: str, voice: str) -> dict:
-    """Offline formant TTS. Arabic is available in eSpeak NG but needs full diacritics for best pronunciation."""
+@functools.lru_cache(maxsize=4)
+def _espeak_info() -> tuple[Optional[str], frozenset[str]]:
+    """Return the installed executable and the language IDs it actually reports."""
     executable = shutil.which("espeak-ng") or shutil.which("espeak")
     if not executable:
+        return None, frozenset()
+    try:
+        result = subprocess.run([executable, "--voices"], capture_output=True, text=True, timeout=5, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return executable, frozenset()
+    voices = set()
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0].isdigit():
+            voices.add(fields[1].lower())
+    return executable, frozenset(voices)
+
+
+async def _local_espeak_tts(text: str, voice: str) -> dict:
+    """Offline formant TTS. Arabic requires eSpeak NG's Arabic voice and fully diacritized text."""
+    executable, available_voices = _espeak_info()
+    if not executable:
         raise ProviderError("Install eSpeak NG to use offline speech synthesis.", 400)
-    if voice not in {"ar", "en-us"}:
-        raise ProviderError("That offline voice is not available.", 400)
+    if voice not in {"ar", "en-us", "en"} or voice not in available_voices:
+        raise ProviderError("That offline voice is not installed in this eSpeak build.", 400)
     if not text or len(text) > 5000:
         raise ProviderError("The script must contain 1 to 5000 characters.", 400)
     creation = library.add_creation(provider="local", mode="audio_speech",

@@ -32,6 +32,7 @@ class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
         library.init()
 
     def tearDown(self):
+        audio_routes._espeak_info.cache_clear()
         for item in reversed(self.patches):
             item.stop()
         self.temp.cleanup()
@@ -43,12 +44,18 @@ class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
                 "#!/usr/bin/env python3\n"
                 "import sys, wave\n"
                 "args=sys.argv\n"
+                "if '--voices' in args:\n"
+                " print('Pty Language Age/Gender VoiceName File')\n"
+                " print(' 5 ar M arabic asia/ar')\n"
+                " print(' 5 en-us M english en-us')\n"
+                " sys.exit(0)\n"
                 "out=args[args.index('-w')+1]\n"
                 "with wave.open(out, 'wb') as w:\n"
-                " w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050); w.writeframes(b'\\\\x00\\\\x00'*2205)\n",
+                " w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050); w.writeframes(bytes(4410))\n",
                 encoding="utf-8",
             )
             fake.chmod(0o755)
+            audio_routes._espeak_info.cache_clear()
             with patch.object(audio_routes.shutil, "which", side_effect=lambda name: str(fake) if name == "espeak-ng" else None):
                 result = await audio_routes._local_espeak_tts("مَرْحَباً بِك", "ar")
         self.assertTrue(result["url"].startswith("/files/"))
@@ -56,6 +63,23 @@ class LocalSpeechTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(path)
         self.assertGreater(path.stat().st_size, 44)
         self.assertEqual(library.list_creations(limit=10, offset=0, modes=("audio_speech",))[0]["provider"], "local")
+
+    async def test_legacy_espeak_without_arabic_does_not_offer_arabic_voice(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fake = Path(folder) / "fake-espeak"
+            fake.write_text(
+                "#!/usr/bin/env python3\\n"
+                "print('Pty Language Age/Gender VoiceName File')\\n"
+                "print(' 5 en-us M english en-us')\\n",
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            audio_routes._espeak_info.cache_clear()
+            with patch.object(audio_routes.shutil, "which", side_effect=lambda name: str(fake) if name == "espeak" else None):
+                executable, voices = audio_routes._espeak_info()
+        self.assertTrue(executable)
+        self.assertIn("en-us", voices)
+        self.assertNotIn("ar", voices)
 
     async def test_local_tts_rejects_unsupported_voice(self):
         with patch.object(audio_routes.shutil, "which", return_value="/usr/bin/espeak-ng"):

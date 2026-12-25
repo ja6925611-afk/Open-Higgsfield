@@ -14,7 +14,7 @@ Open Higgsfield's interface and Python package are MIT-licensed. The application
 
 ## Install optional offline speech (eSpeak NG)
 
-The Voice Studio lists offline Arabic and English voices automatically when it finds the eSpeak NG command-line executable on PATH. Install it separately:
+The Voice Studio lists only the offline voices that the installed eSpeak executable reports. Arabic is shown only when an Arabic (ar) voice is actually installed; a legacy eSpeak build without Arabic will expose English only. Install it separately:
 
 - Debian/Ubuntu: sudo apt install espeak-ng
 - macOS with Homebrew: brew install espeak-ng
