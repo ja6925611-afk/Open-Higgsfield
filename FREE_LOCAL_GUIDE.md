@@ -49,12 +49,15 @@ The library stores local video request data while a job is running. If the app p
 ## Licensing and costs
 
 - The application repository is MIT-licensed; this does not relicense downloaded model weights.
-- Z-Image Turbo and the listed Wan 2.2 model family are identified as Apache-2.0 in the model catalogue. Verify the exact upstream model card and license file for the revision you download.
-- Stable Diffusion model families may use CreativeML OpenRAIL licenses; these include use restrictions and are not equivalent to Apache-2.0.
-- DreamShaper's model page is reported by the code comments as having no clear license; avoid it until its terms are confirmed.
-- MiniMax H3 and LTX use community licenses with additional restrictions; they are not OSI-approved open-source licenses. Do not use them commercially without checking the current license.
-- Wan2GP's models each have their own terms; verify the selected model's license independently.
-- eSpeak NG is a separate GPL-3.0-or-later dependency; it is launched as an external executable and is not bundled or linked into the MIT application. Check the current eSpeak NG license and any downstream distribution obligations.\n- No hosted GPU, paid API, cloud credit, subscription or paid deployment is required for the local paths. Your own hardware, power, storage and internet access are still required. This repository does not provide a free hosted GPU.
+- **Wan 2.2 TI2V-5B:** the [official Wan-AI model card](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) states Apache-2.0. The app's [QuantStack GGUF conversion](https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF) also states Apache-2.0 and says the original model terms remain in force.
+- **Z-Image Turbo:** the [official Tongyi-MAI model card](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) states Apache-2.0.
+- **Stable Diffusion models:** the listed SDXL and SD 1.5 family entries use CreativeML OpenRAIL licenses. These carry use restrictions and are not equivalent to Apache-2.0.
+- **DreamShaper 8:** the catalogue records that its Hugging Face page does not state a license. Do not use or distribute its weights until the rights holder's terms are verified.
+- **MiniMax H3:** the [official model card](https://huggingface.co/MiniMaxAI/MiniMax-H3) uses the MiniMax H3 Community License, not Apache-2.0. Its current agreement excludes the United States, EU, United Kingdom and South Korea from its applicable territory and has an Acceptable Use Policy. Check the current agreement before use; do not treat it as a permissive open-source license.
+- **LTX-2.3 / LTX-2.5:** the weights use LTX Community Licenses; the inference code has a separate Apache-2.0 license. LTX states that commercial production by an entity with at least US$10 million annual revenue requires a paid agreement; the LTX-2.3/2.5 model package also includes Gemma components with separate terms. Review the exact model version and terms before commercial use.
+- **Wan2GP:** each model it can launch has its own terms. Verify the selected model card and license independently.
+- **eSpeak NG:** the [official project](https://github.com/espeak-ng/espeak-ng) is GPL-3.0-or-later. It is launched as an external executable and is not bundled or linked into the MIT application. Check the current license and downstream distribution obligations.
+- No hosted GPU, paid API, cloud credit, subscription or paid deployment is required for the local paths. Your own hardware, power, storage and internet access are still required. This repository does not provide a free hosted GPU.
 
 ## Current limitations (do not mistake these for completed features)
 
