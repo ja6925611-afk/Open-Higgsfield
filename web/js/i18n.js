@@ -30,9 +30,10 @@
   mobileNav.id = "oh-mobile-nav-style";
   mobileNav.textContent = `
     @media (max-width: 820px) {
-      .topbar { min-width: 0; overflow-x: clip; }
-      .vnav { min-width: 0; flex: 1 1 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-      .vnav .vn-item { flex: 0 0 auto; }
+      .topbar { min-width: 0 !important; width: 100% !important; max-width: 100vw !important; box-sizing: border-box; overflow: clip !important; }
+      .topbar #vnav { min-width: 0 !important; width: 0 !important; flex: 1 1 0% !important; max-width: 100% !important; overflow-x: auto !important; overflow-y: hidden !important; white-space: nowrap; overscroll-behavior-x: contain; }
+      .topbar #vnav > .vn-item { flex: 0 0 auto; }
+      main { min-width: 0 !important; max-width: 100%; box-sizing: border-box; }
     }
   `;
   document.head.appendChild(mobileNav);
