@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/"web"; PAGES=[WEB/"index.html",*sorted((WEB/"pages").glob("*.html"))]
 ATTRS={"placeholder","title","aria-label","alt"}; SKIP={"script","style","code","pre","noscript"}
 TECH=re.compile(r"^(API|GPU|CPU|RAM|VRAM|FFmpeg|HTML|CSS|JavaScript|Python|JSON|HTTP|HTTPS|MCP|CLI|SSH|URL|MP4|MOV|PNG|JPG|SVG|WebSocket|CUDA|H\.264|9:16|16:9|480p|720p|1080p)([\s\d./:+-].*)?$",re.I)
-BRAND=re.compile(r"\b(Open Higgsfield|Nano Banana(?: Pro| 3| 2\.1)?|Wan\s?2\.[12]|Kling|Veo|Seedance|ByteDance|Topaz|FLUX|Qwen|GPT|OpenAI|Google|Anthropic|Claude|Codex|ComfyUI|Hugging Face|YouTube|GitHub|Discord|TikTok)\b",re.I)
+BRAND=re.compile(r"\b(Open Higgsfield|Nano Banana(?: Pro| 3| 2\.1)?|Seed Audio 1\.5|Wan\s?2\.[12]|Kling|Veo|Seedance|ByteDance|Topaz|FLUX|Qwen|GPT|OpenAI|Google|Anthropic|Claude|Codex|ComfyUI|Hugging Face|YouTube|GitHub|Discord|TikTok)\b",re.I)\nVOICE_NAMES={"Alloy","Toby","Griffin","Jolene","Marian","Kyle"}\nCODE_TOKEN=re.compile(r"^(?:#[0-9a-f]{6}|EN\\s*→|[a-z][a-z0-9_]*(?:,\\s*[a-z][a-z0-9_]*)+|[a-z][a-z0-9_]{2,}|[A-Z][A-Z0-9_]{2,})$",re.I)
 BT=chr(96); LIT=re.compile(r'"((?:\\.|[^"\\])*)"|\'((?:\\.|[^\'\\])*)\'|'+re.escape(BT)+r'((?:\\.|[^'+re.escape(BT)+r'\\])*)'+re.escape(BT))
 SINK=re.compile(r"\b(textContent|innerHTML|innerText|outerHTML|insertAdjacentHTML|alert|confirm|prompt|placeholder|setAttribute)\b")
 def norm(s): return re.sub(r"\s+"," ",html.unescape(str(s))).strip()
@@ -35,8 +35,8 @@ def table_ar():
 def classify(s,t,src):
  if re.search(r"[\u0600-\u06ff]",s): return "translated","Arabic text is already present in source"
  if s in t and str(t[s]).strip() and re.search(r"[\u0600-\u06ff]",str(t[s])): return "translated","exact Arabic dictionary entry"
- if BRAND.search(s): return "brand_model","brand/provider/model name; excluded"
- if s in {"✦ Aa",">_ MCP"} or TECH.fullmatch(s) or (re.fullmatch(r"[A-Z0-9 ._:/+-]{2,24}",s) and not re.search(r"[a-z]",s)): return "technical","technical/decorative token; excluded"
+ if BRAND.search(s) or s in VOICE_NAMES: return "brand_model","brand/model/voice name; excluded"
+ if CODE_TOKEN.fullmatch(s) or s in {"✦ Aa",">_ MCP","EN →","#FFFFFF"} or TECH.fullmatch(s) or (re.fullmatch(r"[A-Z0-9 ._:/+-]{2,24}",s) and not re.search(r"[a-z]",s)): return "technical","technical/decorative/API token; excluded"
  if src.startswith("js:") or re.search(r"\{\d+\}|\b(error|failed|loading|working|wait|generat)\b",s,re.I): return "human_review","dynamic candidate; review in runtime context"
  return "untranslated","no exact Arabic dictionary key"
 def scan():

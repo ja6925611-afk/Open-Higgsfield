@@ -13,6 +13,13 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(i18n_audit.classify("Nano Banana Pro",{}, "html-text")[0],"brand_model")
   self.assertEqual(i18n_audit.classify("✦ Aa",{}, "html-text")[0],"technical")
   self.assertEqual(i18n_audit.classify(">_ MCP",{}, "html-text")[0],"technical")
+ def test_code_and_voice_names_are_not_mistranslated(self):
+  self.assertEqual(i18n_audit.classify("generate_image",{}, "html-text")[0],"technical")
+  self.assertEqual(i18n_audit.classify("text_to_speech, generate_music, change_voice, clone_voice",{}, "html-text")[0],"technical")
+  self.assertEqual(i18n_audit.classify("#FFFFFF",{}, "html-text")[0],"technical")
+  self.assertEqual(i18n_audit.classify("EN →",{}, "html-text")[0],"technical")
+  self.assertEqual(i18n_audit.classify("Alloy",{}, "html-text")[0],"brand_model")
+  self.assertEqual(i18n_audit.classify("Please try again.",{}, "js:string-candidate")[0],"human_review")
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
