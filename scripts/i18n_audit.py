@@ -14,12 +14,11 @@ JS_NON_TEXT=re.compile(r"^(?:[/#.<\[]|(?:aria|data)-[a-z0-9-]+$|[A-Za-z0-9_.-]+/
 BT=chr(96); LIT=re.compile(r'"((?:\\.|[^"\\])*)"|\'((?:\\.|[^\'\\])*)\'|'+re.escape(BT)+r'((?:\\.|[^'+re.escape(BT)+r'\\])*)'+re.escape(BT))
 SINK=re.compile(r"\b(textContent|innerHTML|innerText|outerHTML|insertAdjacentHTML|alert|confirm|prompt|placeholder|setAttribute)\b")
 PY_ERROR_PATTERNS=[
- re.compile(r"\\bProviderError\\(\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]"),
- re.compile(r"\\berror\\(\\s*\\d+\\s*,\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]"),
- re.compile(r"\\bHTTPException\\([^)]*?detail\\s*=\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]",re.S),
- re.compile(r"\\bJSONResponse\\([^)]*?['\\\"](?:error|detail)['\\\"]\\s*:\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]",re.S),
+ re.compile(r"""ProviderError\(\s*f?["']([^"']{4,})["']"""),
+ re.compile(r"""error\(\s*\d+\s*,\s*f?["']([^"']{4,})["']"""),
+ re.compile(r"""HTTPException\([^)]*?detail\s*=\s*f?["']([^"']{4,})["']""",re.S),
+ re.compile(r"""JSONResponse\([^)]*?["'](?:error|detail)["']\s*:\s*f?["']([^"']{4,})["']""",re.S),
 ]
-
 def norm(s): return re.sub(r"\s+"," ",html.unescape(str(s))).strip()
 def readable(s):
  s=norm(s); letters=re.findall(r"[A-Za-z\u0600-\u06ff]",s)
@@ -65,7 +64,7 @@ def scan_python_file(path):
    s=norm(m.group(1))
    if not readable(s): continue
    kind="python-error-dynamic" if "{" in s or "}" in s else "python-error"
-   rows.append({"text":s,"file":name,"source_type":kind,"line":src.count("\\n",0,m.start())+1})
+   rows.append({"text":s,"file":name,"source_type":kind,"line":src.count("\n",0,m.start())+1})
  return rows
 def scan():
  t=table_ar(); rec={}
