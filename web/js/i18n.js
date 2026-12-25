@@ -6,8 +6,8 @@
 (function() {
   var KEY = "oh_lang";
   var NAMES = { en: "English", zh: "简体中文", ja: "日本語", ko: "한국어", es: "Español", pt: "Português", fr: "Français",
-                de: "Deutsch", ru: "Русский" };
-  var HTML_LANG = { zh: "zh-CN", pt: "pt-BR" };
+                de: "Deutsch", ru: "Русский", ar: "العربية" };
+  var HTML_LANG = { zh: "zh-CN", pt: "pt-BR", ar: "ar" };
   var lang = "en";
   try { lang = localStorage.getItem(KEY) || "en"; } catch (e) {}
   if (!NAMES[lang]) lang = "en";
@@ -34,6 +34,50 @@
       } else exact[squash(k)] = table[k];
     });
     document.documentElement.lang = HTML_LANG[lang] || lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.documentElement.dataset.direction = lang === "ar" ? "rtl" : "ltr";
+    if (lang === "ar") {
+      var rtl = document.createElement("style");
+      rtl.id = "oh-rtl-style";
+      rtl.textContent = `
+        html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }
+        html[dir="rtl"] body { text-align: start; }
+        html[dir="rtl"] aside, html[dir="rtl"] #sb { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border-subtle); }
+        html[dir="rtl"] main { margin-left: 0; margin-right: var(--sb-w); }
+        html[dir="rtl"] #setNav, html[dir="rtl"] #devNav { left: auto; right: var(--sb-w); border-right: 0; border-left: 1px solid var(--border); }
+        html[dir="rtl"][data-shell="settings"] main, html[dir="rtl"][data-shell="developer"] main { margin-left: 0; margin-right: calc(var(--sb-w) + var(--set-w)); }
+        html[dir="rtl"] .umenu { left: auto; right: calc(var(--sb-w) + 8px); }
+        html[dir="rtl"][data-shell="settings"] .umenu, html[dir="rtl"][data-shell="developer"] .umenu { left: auto; right: 8px; }
+        html[dir="rtl"] .topbar-right { margin-left: 0; margin-right: auto; }
+        html[dir="rtl"] .vn-brand { margin-right: 0; margin-left: 4px; }
+        html[dir="rtl"] .gh-link { margin-left: 0 !important; margin-right: auto !important; }
+        html[dir="rtl"] .nav-item, html[dir="rtl"] .tab, html[dir="rtl"] .vn-item { text-align: right; }
+        html[dir="rtl"] input:not([type="email"]):not([type="url"]):not([type="password"]), html[dir="rtl"] textarea, html[dir="rtl"] [contenteditable="true"] { direction: rtl; text-align: start; }
+        html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir="rtl"] input[type="password"], html[dir="rtl"] code, html[dir="rtl"] pre, html[dir="rtl"] .mono { direction: ltr; text-align: left; }
+        html[dir="rtl"] svg, html[dir="rtl"] .icon, html[dir="rtl"] .icon-btn { direction: ltr; }
+        html[dir="rtl"] .set-back svg { transform: rotate(180deg); }
+        html[dir="rtl"] .card-head, html[dir="rtl"] .studio-row, html[dir="rtl"] .oh-actions { flex-direction: row; }
+        html[dir="rtl"] .stats, html[dir="rtl"] .grid { direction: rtl; }
+        html[dir="rtl"] .umenu .um-item { text-align: right; }
+        @media (max-width: 820px) {
+          html[dir="rtl"] main { margin-right: var(--sb-w); }
+          html[dir="rtl"] .content { padding: 18px 14px 64px; }
+          html[dir="rtl"] .topbar { padding-left: 12px; padding-right: 12px; gap: 8px; }
+          html[dir="rtl"] .vnav { min-width: 0; }
+          html[dir="rtl"] .card { padding: 16px; }
+          html[dir="rtl"] .umenu { right: calc(var(--sb-w) + 6px); width: min(312px, calc(100vw - var(--sb-w) - 18px)); }
+        }
+        @media (max-width: 520px) {
+          html[dir="rtl"] .topbar { height: 54px; }
+          html[dir="rtl"] .vn-brand { font-size: 15px; }
+          html[dir="rtl"] .vn-item { padding: 6px 8px; font-size: 12px; }
+          html[dir="rtl"] .content { padding: 14px 10px 56px; }
+          html[dir="rtl"] .card { border-radius: 12px; padding: 13px; }
+          html[dir="rtl"] .oh-settings { padding: 18px 12px; }
+        }
+      `;
+      document.head.appendChild(rtl);
+    }
   }
 
   function translate(text) {
