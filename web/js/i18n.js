@@ -33,6 +33,8 @@
       .topbar { min-width: 0 !important; width: 100% !important; max-width: 100vw !important; box-sizing: border-box; overflow: clip !important; }
       .topbar #vnav { min-width: 0 !important; width: 0 !important; flex: 1 1 0% !important; max-width: 100% !important; overflow-x: auto !important; overflow-y: hidden !important; white-space: nowrap; overscroll-behavior-x: contain; }
       .topbar #vnav > .vn-item { flex: 0 0 auto; }
+      /* Keep only the primary media destinations visible in the narrow top bar. */
+      .topbar #vnav > .vn-item:nth-child(n+4) { display: none !important; }
       main { min-width: 0 !important; max-width: 100%; box-sizing: border-box; }
     }
   `;
