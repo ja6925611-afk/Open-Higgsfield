@@ -3,7 +3,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -83,6 +84,28 @@ class LocalJobRecoveryTests(unittest.TestCase):
         self.assertEqual(result["id"], job_id)
         self.assertEqual(len(library.list_creations(limit=10, offset=0, modes=("video",))), 1)
         self.assertEqual(library.creation_by_id(creation_id)["running"], 1)
+
+    def test_local_image_generation_uses_no_api_key(self):
+        body = {"model": "local/z-image-turbo", "prompt": "A red sailboat"}
+        async def run():
+            with patch.object(app.localgen, "is_local", return_value=True):
+                with patch.object(app.localgen, "generate_image", new=AsyncMock(return_value=[
+                    SimpleNamespace(content=b"fake-png", content_type="image/png")
+                ])):
+                    with patch.object(app, "keep", new=AsyncMock(return_value="/files/generated.png")):
+                        return await app.make_image(None, "", body)
+        result = asyncio.run(run())
+        self.assertEqual(result, {"data": [{"url": "/files/generated.png"}]})
+        rows = library.list_creations(limit=10, offset=0, modes=("images",))
+        self.assertEqual(rows[0]["provider"], "local")
+        self.assertEqual(rows[0]["status"], 200)
+
+    def test_file_storage_resolves_owned_downloads_and_rejects_traversal(self):
+        url = library.save_file(b"sample-image", "image/png")
+        path = library.file_path(url)
+        self.assertIsNotNone(path)
+        self.assertEqual(path.read_bytes(), b"sample-image")
+        self.assertIsNone(library.file_path("/files/../../library.db"))
 
     def test_finished_local_video_clears_private_request_payload(self):
         body = {"model": "local/wan2.2-ti2v-5b", "prompt": "Private prompt"}
