@@ -40,7 +40,8 @@
       var rtl = document.createElement("style");
       rtl.id = "oh-rtl-style";
       rtl.textContent = `
-        html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }\n        html[dir="rtl"] body { padding-right: var(--sb-w); }
+        html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }
+        html[dir="rtl"] body { padding-right: var(--sb-w); }
         html[dir="rtl"] body { text-align: start; font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
         html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] button, html[dir="rtl"] select { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
         html[dir="rtl"] aside, html[dir="rtl"] #sb { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border-subtle); }
@@ -50,8 +51,6 @@
         html[dir="rtl"] .umenu { left: auto; right: calc(var(--sb-w) + 8px); }
         html[dir="rtl"][data-shell="settings"] .umenu, html[dir="rtl"][data-shell="developer"] .umenu { left: auto; right: 8px; }
         html[dir="rtl"] .topbar-right { margin-left: 0; margin-right: auto; }
-        html[dir="rtl"] .vnav { direction: ltr; flex-direction: row-reverse; overscroll-behavior-x: contain; }
-        html[dir="rtl"] .vnav .vn-item { direction: rtl; }
         html[dir="rtl"] .vn-brand { margin-right: 0; margin-left: 4px; }
         html[dir="rtl"] .gh-link { margin-left: 0 !important; margin-right: auto !important; }
         html[dir="rtl"] .nav-item, html[dir="rtl"] .tab, html[dir="rtl"] .vn-item { text-align: right; }
