@@ -55,6 +55,9 @@ for (const path of pages) {
 
     await setLocale(page, 'ar');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('#nav-studios')).toHaveText('الاستوديوهات');
+    await expect(page.locator('#nav-cli')).toHaveText('سطر الأوامر وMCP');
+    await expect(page.locator('#nav-docs')).toHaveText('التوثيق');
     await assertNoHorizontalOverflow(page, path + ' RTL 390px');
 
     await page.setViewportSize({ width: 360, height: 800 });
@@ -62,6 +65,9 @@ for (const path of pages) {
 
     await setLocale(page, 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#nav-studios')).toHaveText('Studios');
+    await expect(page.locator('#nav-cli')).toHaveText('CLI & MCP');
+    await expect(page.locator('#nav-docs')).toHaveText('Docs');
   });
 }
 
