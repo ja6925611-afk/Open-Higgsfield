@@ -18,7 +18,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-6d5df6)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-6d5df6?logo=discord&logoColor=white)](https://discord.gg/wQ69enqVuq)
 
-**[Try it online](https://videorouter.sh/open-higgsfield/)** &nbsp;·&nbsp; **[Download](#download-the-desktop-app)** &nbsp;·&nbsp; **[Docker](#run-it-with-docker)** &nbsp;·&nbsp; **[Free local guide](FREE_LOCAL_GUIDE.md)** &nbsp;·&nbsp; **[Docs](https://videorouter.sh/open-higgsfield/docs)** &nbsp;·&nbsp; **[CLI &amp; MCP](#command-line-and-mcp-for-developers-and-ai-assistants)**
+**[Try it online](https://videorouter.sh/open-higgsfield/)** &nbsp;·&nbsp; **[Download](#download-the-desktop-app)** &nbsp;·&nbsp; **[Docker](#run-it-with-docker)** &nbsp;·&nbsp; **[Free local guide](FREE_LOCAL_GUIDE.md)** &nbsp;·&nbsp; **[Dependency licenses](DEPENDENCIES.md)** &nbsp;·&nbsp; **[Docs](https://videorouter.sh/open-higgsfield/docs)** &nbsp;·&nbsp; **[CLI &amp; MCP](#command-line-and-mcp-for-developers-and-ai-assistants)**
 
 <a href="https://www.youtube.com/watch?v=N2uzu5WOcKc"><img src="https://img.youtube.com/vi/N2uzu5WOcKc/maxresdefault.jpg" width="760" alt="Watch the Open Higgsfield video on YouTube"></a>
 

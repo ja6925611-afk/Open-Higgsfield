@@ -24,6 +24,12 @@ jobs:
       - run: python -m pip install --upgrade pip
       - name: Install application dependencies
         run: python -m pip install -r requirements.txt
+      - name: Security and dependency-license audit
+        run: |
+          mkdir -p artifacts
+          python -m pip install pip-audit pip-licenses
+          pip-audit -r requirements.txt -r requirements-local.txt
+          pip-licenses --format=markdown --with-urls > artifacts/python-dependency-licenses.md
       - name: Install Playwright and Chromium
         run: |
           npm init -y
