@@ -5,13 +5,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/"web"; PAGES=[WEB/"index.html",*sorted((WEB/"pages").glob("*.html"))]
 ATTRS={"placeholder","title","aria-label","alt"}; SKIP={"script","style","code","pre","noscript"}
-TECH=re.compile(r"^(API|GPU|CPU|RAM|VRAM|FFmpeg|HTML|CSS|JavaScript|Python|JSON|HTTP|HTTPS|MCP|CLI|SSH|URL|MP4|MOV|PNG|JPG|SVG|WebSocket|CUDA|H\\.264|9:16|16:9|480p|720p|1080p)([\s\d./:+-].*)?$",re.I)
+TECH=re.compile(r"^(API|GPU|CPU|RAM|VRAM|FFmpeg|HTML|CSS|JavaScript|Python|JSON|HTTP|HTTPS|MCP|CLI|SSH|URL|MP4|MOV|PNG|JPG|SVG|WebSocket|CUDA|H\.264|9:16|16:9|480p|720p|1080p)([\s\d./:+-].*)?$",re.I)
 BRAND=re.compile(r"\b(Wan\s?2\.[12]|Kling|Veo|Seedance|ByteDance|Topaz|FLUX|Qwen|GPT|OpenAI|Google|Anthropic|Claude|Codex|ComfyUI|Hugging Face|YouTube|GitHub|Discord|TikTok)\b",re.I)
 BT=chr(96); LIT=re.compile(r'"((?:\\.|[^"\\])*)"|\'((?:\\.|[^\'\\])*)\'|'+re.escape(BT)+r'((?:\\.|[^'+re.escape(BT)+r'\\])*)'+re.escape(BT))
 SINK=re.compile(r"\b(textContent|innerHTML|innerText|outerHTML|insertAdjacentHTML|alert|confirm|prompt|placeholder|setAttribute)\b")
 def norm(s): return re.sub(r"\s+"," ",html.unescape(str(s))).strip()
 def readable(s):
- s=norm(s); return 2<=len(re.findall(r"[A-Za-z]{2,}",s)) and 2<=len(s)<=300 and not re.search(r"https?://|=>|\b(function|return|const|let|var)\b|[{};]",s)
+ s=norm(s); letters=re.findall(r"[A-Za-z\u0600-\u06ff]",s)
+ return 2<=len(letters) and 2<=len(s)<=300 and not re.search(r"https?://|=>|\b(function|return|const|let|var|class|new)\b|[{};]",s.replace("{0}",""))
 class Parser(HTMLParser):
  def __init__(self): super().__init__(convert_charrefs=True); self.stack=[]; self.rows=[]
  def handle_starttag(self,t,a):
@@ -32,6 +33,7 @@ def table_ar():
  if dup: raise ValueError("Duplicate keys: "+", ".join(dup))
  return t
 def classify(s,t,src):
+ if re.search(r"[\u0600-\u06ff]",s): return "translated","Arabic text is already present in source"
  if s in t and str(t[s]).strip() and re.search(r"[\u0600-\u06ff]",str(t[s])): return "translated","exact Arabic dictionary entry"
  if BRAND.search(s): return "brand_model","brand/provider/model name; excluded"
  if TECH.fullmatch(s) or (re.fullmatch(r"[A-Z0-9 ._:/+-]{2,24}",s) and not re.search(r"[a-z]",s)): return "technical","technical token/acronym; excluded"
@@ -47,14 +49,16 @@ def scan():
   if p.name.startswith("i18n-"): continue
   src=p.read_text(encoding="utf-8",errors="replace")
   for m in LIT.finditer(src):
-   raw=next(v for v in m.groups() if v is not None); raw=re.sub(r"\\[nrt]"," ",raw)
+   raw=next(v for v in m.groups() if v is not None)
+   if m.group(3) is not None: raw=re.sub(r"\$\{[^{}]*\}","{0}",raw)
+   raw=re.sub(r"\\[nrt]"," ",raw)
    if len(raw)>300 or not readable(raw): continue
    kind="js:dom-sink-candidate" if SINK.search(src[max(0,m.start()-400):m.start()+400]) else "js:string-candidate"; s=norm(raw); n=src.count("\n",0,m.start())+1
    rec[(s,str(p.relative_to(ROOT)),kind)]={"text":s,"file":str(p.relative_to(ROOT)),"source_type":kind,"line":n}
  out=list(rec.values())
  for x in out: x["status"],x["reason"]=classify(x["text"],t,x["source_type"])
  out.sort(key=lambda x:(x["status"],x["file"],x["line"])); c=Counter(x["status"] for x in out); eligible=c["translated"]+c["untranslated"]+c["human_review"]
- return {"pages_found":sum(p.exists() for p in PAGES),"expected_pages":13,"arabic_keys":len(t),"total_detected":len(out),"counts":dict(c),"translatable":eligible,"translated":c["translated"],"remaining":c["untranslated"]+c["human_review"],"coverage_percent":round(100*c["translated"]/eligible,2) if eligible else 100.0,"strings":out,"coverage_note":"Static inventory; dynamic runtime coverage approximate; human review remains in denominator."}
+ return {"pages_found":sum(p.exists() for p in PAGES),"expected_pages":13,"arabic_keys":len(t),"total_detected":len(out),"counts":dict(c),"translatable":eligible,"translated":c["translated"],"remaining":c["untranslated"]+c["human_review"],"coverage_percent":round(100*c["translated"]/eligible,2) if eligible else 100.0,"strings":out,"coverage_note":"Static HTML/JS inventory; concatenated runtime strings and unexecuted branches may remain undiscovered. Arabic source literals are counted as translated; brands/technical tokens are excluded."}
 def main():
  a=argparse.ArgumentParser(); a.add_argument("--json",default="artifacts/i18n-audit.json"); a.add_argument("--markdown",default="artifacts/i18n-audit.md"); x=a.parse_args(); r=scan()
  p=ROOT/x.json; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")

@@ -22,6 +22,9 @@
   var table = lang === "en" ? null : (window.OH_I18N || {})[lang];
   if (!table) lang = "en";
   window.ohLang = lang;
+  document.documentElement.lang = HTML_LANG[lang] || lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.documentElement.dataset.direction = lang === "ar" ? "rtl" : "ltr";
   window.ohSetLang = function(code) { try { localStorage.setItem(KEY, code); } catch (e) {} location.reload(); };
 
   var exact = {}, patterns = [];
@@ -33,9 +36,6 @@
         patterns.push({ rx: new RegExp("^" + rx + "$", "s"), to: table[k] });
       } else exact[squash(k)] = table[k];
     });
-    document.documentElement.lang = HTML_LANG[lang] || lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.documentElement.dataset.direction = lang === "ar" ? "rtl" : "ltr";
     if (lang === "ar") {
       var rtl = document.createElement("style");
       rtl.id = "oh-rtl-style";

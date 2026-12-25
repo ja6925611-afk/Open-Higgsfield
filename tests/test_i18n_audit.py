@@ -14,10 +14,19 @@ class AuditTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"x.html"; p.write_text('<button title="Create video">Generate video</button><input placeholder="Enter prompt" aria-label="Search items">')
    self.assertTrue({"Create video","Generate video","Enter prompt","Search items"}<={x["text"] for x in i18n_strings.from_html(p)})
- def test_template_literal(self):
-  tick=chr(96); src="const s = "+tick+"Hello ${user}, welcome to studio"+tick+";"
+ def test_template_literal_interpolation(self):
+  tick=chr(96); src="const s = "+tick+"Hello $"+"{user}, welcome to studio"+tick+";"
   rows=i18n_strings.from_source(src)
-  self.assertTrue(any("{0}" in x["text"] for x in rows), rows)
+  self.assertTrue(any(x["text"]=="Hello {0}, welcome to studio" for x in rows),rows)
+ def test_direct_arabic_js_literal(self):
+  rows=i18n_strings.from_source('button.textContent = "إنشاء فيديو";')
+  self.assertIn("إنشاء فيديو",{x["text"] for x in rows})
+ def test_concatenated_js_string(self):
+  rows=i18n_strings.from_source('node.textContent = "Hello " + user + " welcome";')
+  self.assertIn("Hello {0} welcome",{x["text"] for x in rows})
+ def test_dom_api_strings(self):
+  src='el.setAttribute("aria-label", "Create video"); el.textContent = "Open settings";'
+  self.assertTrue({"Create video","Open settings"}<={x["text"] for x in i18n_strings.from_source(src)})
  def test_duplicate_json_keys(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"dup.json"; p.write_text('{"A":"x","A":"y"}')
