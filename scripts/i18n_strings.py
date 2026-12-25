@@ -1,128 +1,46 @@
-"""List the English text the app shows, so it can be translated (see web/js/i18n.js).
-
-Reads the string literals in web/js/*.js and web/*.js (a literal joined to values with `+` or `${}` becomes a pattern
-with {0}, {1}...), and merges a JSON list of the text on the rendered pages if you pass one:
-    python scripts/i18n_strings.py [dom-strings.json] > strings.json
-"""
-import glob
-import json
-import re
-import sys
+"""Extract candidate UI strings from HTML and JavaScript."""
+import argparse,glob,html,json,re
+from html.parser import HTMLParser
 from pathlib import Path
-
-WEB = Path(__file__).resolve().parent.parent / "web"
-LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*)\'|`((?:[^`\\]|\\.)*)`')
-CODEISH = re.compile(r"^[\w.#:\[\]>~*=\"' ,/%-]*$")      # a selector, a path, a class list, an id
-
-
-def decode(raw: str) -> str:
-    return re.sub(r"\\(.)", lambda m: {"n": " ", "t": " "}.get(m.group(1), m.group(1)), raw)
-
-
-def readable(text: str) -> bool:
-    text = text.strip()
-    letters = re.findall(r"[A-Za-z]{2,}", text)
-    if not letters or len(text) < 3 or len(text) > 400:
-        return False
-    if re.search(r"https?://|^/|\.(js|css|png|svg|mp4|json)\b|function\s*\(|=>|\bvar\b|[{};]\s*$|<\w+[ >/]", text):
-        return False
-    if re.search(r"^[#.]|\[data-|data-\w+=|class=|btn btn-| · |from \$|\$\d|/1M|\bpx\b;|[a-z][A-Z][a-z]+\w*$", text) and " " not in text.strip("# "):
-        return False
-    if re.search(r"^[#.]|\[data-|data-\w+=|class=|btn btn-| · .* · |from \$|/1M", text):
-        return False
-    if " " not in text and re.fullmatch(r"[a-z]+(?:[A-Z][a-z0-9]*)+", text):         # a camelCase id
-        return False
-    if " " not in text and not re.search(r"[A-Z][a-z]", text):       # one lower-case word: an id, a key, a CSS value
-        return False
-    if " " not in text and CODEISH.match(text) and re.search(r"[-_.:#/\[\]=]", text):
-        return False
-    return True
-
-
-def top_level_split(expr: str) -> list[str]:
-    parts, depth, cur, quote, i = [], 0, "", "", 0
-    while i < len(expr):
-        ch = expr[i]
-        if quote:
-            cur += ch
-            if ch == "\\" and i + 1 < len(expr):
-                cur += expr[i + 1]
-                i += 1
-            elif ch == quote:
-                quote = ""
-        elif ch in "\"'`":
-            quote, cur = ch, cur + ch
-        elif ch in "([{":
-            depth, cur = depth + 1, cur + ch
-        elif ch in ")]}":
-            depth, cur = depth - 1, cur + ch
-        elif ch == "+" and depth == 0:
-            parts.append(cur)
-            cur = ""
-        else:
-            cur += ch
-        i += 1
-    parts.append(cur)
-    return parts
-
-
-def from_source(text: str) -> set[str]:
-    found: set[str] = set()
-    for line in text.splitlines():
-        if "//" in line and line.strip().startswith("//"):
-            continue
-        for m in LIT.finditer(line):
-            raw = next(g for g in m.groups() if g is not None)
-            if m.group(3) is not None and "${" in raw:
-                raw = re.sub(r"\$\{[^}]*\}", "\0", raw)
-                n = iter(range(100))
-                piece = re.sub("\0", lambda _: "{%d}" % next(n), decode(raw))
-                if readable(re.sub(r"\{\d+\}", "", piece)):
-                    found.add(piece.strip())
-            elif readable(decode(raw)):
-                found.add(decode(raw).strip())
-        # "Frame " + n + " of " + total  ->  "Frame {0} of {1}"
-        for m in re.finditer(r"(?:(?:\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')\s*\+\s*)+[^;]*", line):
-            chain = m.group(0)
-            depth = 0
-            for i, ch in enumerate(chain):          # stop where the expression ends: an unmatched ) ] } or a comma
-                if ch in "([{":
-                    depth += 1
-                elif ch in ")]}" or (ch == "," and depth == 0):
-                    if ch == "," and depth == 0 or depth == 0:
-                        chain = chain[:i]
-                        break
-                    depth -= 1
-            parts = top_level_split(chain)
-            out, n, has_lit = "", 0, False
-            for part in parts:
-                part = part.strip()
-                lit = re.fullmatch(r"\"((?:[^\"\\]|\\.)*)\"|'((?:[^'\\]|\\.)*)'", part)
-                if lit:
-                    out += decode(lit.group(1) if lit.group(1) is not None else lit.group(2))
-                    has_lit = True
-                else:
-                    out += "{%d}" % n
-                    n += 1
-                    if len(parts) > 6:
-                        break
-            if has_lit and n and readable(re.sub(r"\{\d+\}", "", out)) and len(re.sub(r"\{\d+\}| ", "", out)) > 4:
-                found.add(out.strip())
-    return found
-
-
-def main() -> None:
-    found: set[str] = set()
-    for path in glob.glob(str(WEB / "js" / "*.js")) + glob.glob(str(WEB / "*.js")):
-        if "/i18n" in path:
-            continue
-        found |= from_source(Path(path).read_text())
-    if len(sys.argv) > 1:
-        for text in json.load(open(sys.argv[1])):
-            if readable(text):
-                found.add(re.sub(r"\s+", " ", text).strip())
-    print(json.dumps(sorted(found), ensure_ascii=False, indent=0))
-
-
-if __name__ == "__main__":
-    main()
+ROOT=Path(__file__).resolve().parent.parent; WEB=ROOT/"web"; BT=chr(96)
+ATTRS={"placeholder","title","aria-label","alt"}; SKIP={"script","style","code","pre","noscript"}
+LIT=re.compile(r'"((?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*)\'|'+re.escape(BT)+r'((?:[^'+re.escape(BT)+r'\\]|\\.)*)'+re.escape(BT))
+def norm(s): return re.sub(r"\s+"," ",html.unescape(re.sub(r"\\[nrt]"," ",s))).strip()
+def readable(s):
+ s=norm(s); return 2<=len(re.findall(r"[A-Za-z]{2,}",s)) and 2<=len(s)<=400 and not re.search(r"https?://|=>|\b(function|return|const|let|var)\b|[{};]",s)
+class P(HTMLParser):
+ def __init__(self): super().__init__(convert_charrefs=True); self.stack=[]; self.rows=[]
+ def handle_starttag(self,t,a):
+  self.stack.append(t)
+  if t not in SKIP:
+   for k,v in a:
+    if k in ATTRS and v and readable(v): self.rows.append(norm(v))
+ def handle_endtag(self,t):
+  if t in self.stack: self.stack=self.stack[:len(self.stack)-1-self.stack[::-1].index(t)]
+ def handle_data(self,d):
+  if not any(t in SKIP for t in self.stack) and readable(d): self.rows.append(norm(d))
+def from_html(path):
+ p=P(); p.feed(Path(path).read_text(encoding="utf-8",errors="replace")); return [{"text":v,"file":str(path),"source_type":"html"} for v in p.rows]
+def from_source(src,name="<memory>"):
+ out=[]
+ for m in LIT.finditer(src):
+  raw=next(v for v in m.groups() if v is not None)
+  if m.group(3) is not None:
+   i=[0]
+   def repl(_): n=i[0]; i[0]+=1; return "{"+str(n)+"}"
+   raw=re.sub(r"\$\{[^{}]*\}",repl,raw)
+  v=norm(raw)
+  if readable(re.sub(r"\{\d+\}","",v)): out.append({"text":v,"file":name,"source_type":"js-template" if m.group(3) is not None else "js-literal","line":src.count("\n",0,m.start())+1})
+ return out
+def main():
+ a=argparse.ArgumentParser(); a.add_argument("dom_json",nargs="?"); a.add_argument("--html",action="append",default=[]); a.add_argument("--html-dir"); a.add_argument("--json-out"); x=a.parse_args()
+ paths=x.html+(glob.glob(str(Path(x.html_dir)/"*.html")) if x.html_dir else [])
+ if not paths: paths=[p for p in glob.glob(str(WEB/"js"/"*.js"))+glob.glob(str(WEB/"*.js")) if "/i18n" not in p]+[str(WEB/"index.html")]+glob.glob(str(WEB/"pages"/"*.html"))
+ rows=[]
+ for p in sorted(set(paths)): rows.extend(from_html(p) if p.endswith(".html") else from_source(Path(p).read_text(encoding="utf-8",errors="replace"),p))
+ if x.dom_json:
+  for s in json.loads(Path(x.dom_json).read_text(encoding="utf-8")):
+   if isinstance(s,str) and readable(s): rows.append({"text":norm(s),"file":"<dom-json>","source_type":"dom-runtime"})
+ if x.json_out: Path(x.json_out).write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
+ print(json.dumps(sorted({r["text"] for r in rows}),ensure_ascii=False,indent=2))
+if __name__=="__main__": main()
