@@ -41,7 +41,7 @@ def classify(s,t,src):
  if BRAND.search(s) or s in VOICE_NAMES: return "brand_model","brand/model/voice name; excluded"
  if CODE_TOKEN.fullmatch(s) or ("_" in s and re.fullmatch(r"[a-z0-9_, ]+",s)) or s in {"✦ Aa",">_ MCP","EN →","#FFFFFF"} or TECH.fullmatch(s) or (re.fullmatch(r"[A-Z0-9 ._:/+-]{2,24}",s) and not re.search(r"[a-z]",s)): return "technical","technical/decorative/API token; excluded"
  if src.startswith("js:"):
-  if CODE_TOKEN.fullmatch(s) or JS_NON_TEXT.match(s) or (" " not in s and s.islower()): return "technical","code, selector, enum or protocol token; excluded"
+  if CODE_TOKEN.fullmatch(s) or JS_NON_TEXT.match(s) or ("<" in s and ">" in s) or (" " not in s and s.islower()): return "technical","code, selector, enum or protocol token; excluded"
   return "human_review","dynamic text candidate; review in runtime context"
  if re.search(r"\{\d+\}|\b(error|failed|loading|working|wait|generat)\b",s,re.I): return "human_review","dynamic candidate; review in runtime context"
  return "untranslated","no exact Arabic dictionary key"
