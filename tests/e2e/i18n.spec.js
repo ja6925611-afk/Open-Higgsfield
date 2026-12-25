@@ -101,6 +101,7 @@ test('dynamic DOM text and placeholder/title/aria-label are translated', async (
     input.setAttribute('aria-label', 'Language');
     document.body.append(input);
     const button = document.createElement('button');
+    button.id = 'i18n-dynamic-test-button';
     button.textContent = 'Generate';
     document.body.append(button);
   });
@@ -108,7 +109,7 @@ test('dynamic DOM text and placeholder/title/aria-label are translated', async (
   const input = page.locator('input[title="الإعدادات"]');
   await expect(input).toHaveAttribute('placeholder', 'اكتب وصف ما تريد إنشاءه…');
   await expect(input).toHaveAttribute('aria-label', 'اللغة');
-  await expect(page.locator('button').last()).toContainText('إنشاء');
+  await expect(page.locator('#i18n-dynamic-test-button')).toContainText('إنشاء');
 });
 
 test('native alert text is translated', async ({ page }) => {
