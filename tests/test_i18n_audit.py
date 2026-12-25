@@ -7,7 +7,7 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(len(i18n_audit.PAGES),13); self.assertTrue(all(p.exists() for p in i18n_audit.PAGES))
  def test_arabic_values(self):
   t=i18n_audit.table_ar(); self.assertTrue(t)
-  self.assertTrue(all(str(v).strip() and any("\\u0600"<=c<="\\u06ff" for c in str(v)) for v in t.values()))
+  self.assertTrue(all(str(v).strip() and any(chr(0x0600)<=c<=chr(0x06ff) for c in str(v)) for v in t.values()))
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
