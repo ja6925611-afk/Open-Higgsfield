@@ -12,6 +12,16 @@ Open Higgsfield's interface and Python package are MIT-licensed. The application
 | Offline text-to-speech | Optional eSpeak NG executable, Arabic and English voices | No | Robotic/formant voice quality; Arabic pronunciation works best with fully diacritized text. |\n| Voice cloning, music generation, voice conversion | No local engine in this branch | — | These endpoints currently call a cloud provider. Do not assume they are free or offline. |
 | AI Agent, studio automation, AI clipping analysis, AI editing/upscaling | Not available as fully local workflows | Usually yes | Some file operations and FFmpeg assembly are local, but model inference/chat/transcription depends on the selected provider. |
 
+## Install optional offline speech (eSpeak NG)
+
+The Voice Studio lists offline Arabic and English voices automatically when it finds the eSpeak NG command-line executable on PATH. Install it separately:
+
+- Debian/Ubuntu: sudo apt install espeak-ng
+- macOS with Homebrew: brew install espeak-ng
+- Windows: use the official eSpeak NG Windows release/installer and ensure the executable is on PATH.
+
+Restart Open Higgsfield after installation. The local TTS output is WAV. eSpeak NG is a compact formant synthesizer, so its voice sounds noticeably more synthetic than neural speech. Its Arabic voice currently works best with fully vowel-marked (diacritized) Arabic text; it is not a natural dialectal narrator. Only the TTS path is offline: music, cloning and voice conversion still require a cloud provider.
+
 ## Set up local image generation
 
 1. Install Python 3.9+, a C++ compiler, CMake and the supported GPU backend.
