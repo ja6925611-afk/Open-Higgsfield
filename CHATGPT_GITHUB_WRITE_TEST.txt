@@ -1,0 +1,8 @@
+GitHub write-access verification
+
+Repository: ja6925611-afk/Open-Higgsfield
+Branch: test/chatgpt-github-write-check-20261226
+Purpose: temporary test file to verify GitHub connector branch and commit permissions.
+Created: 2026-12-26
+
+This file is isolated to the test branch and is not part of main.
