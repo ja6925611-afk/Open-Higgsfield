@@ -49,7 +49,7 @@
         html[dir="rtl"][data-shell="settings"] main, html[dir="rtl"][data-shell="developer"] main { margin-left: 0; margin-right: calc(var(--sb-w) + var(--set-w)); }
         html[dir="rtl"] .umenu { left: auto; right: calc(var(--sb-w) + 8px); }
         html[dir="rtl"][data-shell="settings"] .umenu, html[dir="rtl"][data-shell="developer"] .umenu { left: auto; right: 8px; }
-        html[dir="rtl"] .topbar-right { margin-left: 0; margin-right: auto; }
+        html[dir="rtl"] .topbar-right { margin-left: 0; margin-right: auto; }\n        html[dir="rtl"] .vnav { direction: ltr; flex-direction: row-reverse; overscroll-behavior-x: contain; }\n        html[dir="rtl"] .vnav .vn-item { direction: rtl; }
         html[dir="rtl"] .vn-brand { margin-right: 0; margin-left: 4px; }
         html[dir="rtl"] .gh-link { margin-left: 0 !important; margin-right: auto !important; }
         html[dir="rtl"] .nav-item, html[dir="rtl"] .tab, html[dir="rtl"] .vn-item { text-align: right; }
