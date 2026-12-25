@@ -37,6 +37,10 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(i18n_audit.classify("FilterPop",{}, "js:string-candidate")[0],"technical")
   self.assertEqual(i18n_audit.classify("Fal",{}, "js:string-candidate")[0],"brand_model")
   self.assertEqual(i18n_audit.classify("Share this song, with its prompt, to the Creator Community",{}, "js:dom-sink-candidate")[0],"human_review")
+ def test_camera_prompt_fragments_are_not_counted_as_ui_copy(self):
+  self.assertEqual(i18n_audit.classify("shot on a modular 8K digital cinema camera",{}, "js:camera-prompt")[0],"prompt_template")
+  self.assertEqual(i18n_audit.classify("Modular 8K digital",{"Modular 8K digital":"كاميرا رقمية معيارية"}, "js:camera-prompt")[0],"translated")
+  self.assertEqual(i18n_audit.classify("@Image",{}, "js:string-candidate")[0],"technical")
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
