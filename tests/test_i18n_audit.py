@@ -46,11 +46,12 @@ class AuditTests(unittest.TestCase):
   from pathlib import Path
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder)/"routes.py"
-   p.write_text('raise ProviderError("Pick a model.", 400)\nreturn error(400, f"Missing file {name}")\nraise HTTPException(status_code=400, detail="Upload failed.")',encoding="utf-8")
+   p.write_text('raise ProviderError("Pick a model.", 400)\nraise ProviderError(f"Missing file {name}", 400)\nreturn error(400, "Request failed.")\nraise HTTPException(status_code=400, detail="Upload failed.")',encoding="utf-8")
    rows=i18n_audit.scan_python_file(p)
   texts={x["text"]:x["source_type"] for x in rows}
   self.assertEqual(texts["Pick a model."],"python-error")
   self.assertEqual(texts["Missing file {name}"],"python-error-dynamic")
+  self.assertEqual(texts["Request failed."],"python-error")
   self.assertEqual(texts["Upload failed."],"python-error")
   self.assertEqual(i18n_audit.classify("Missing file {name}",{},"python-error-dynamic")[0],"human_review")
  def test_inventory_counts(self):
