@@ -75,8 +75,9 @@ test('native alert text is translated', async ({ page }) => {
   await page.goto('/');
   await setLocale(page, 'ar');
   const dialogPromise = page.waitForEvent('dialog');
-  await page.evaluate(() => window.alert('Generate'));
+  const alertPromise = page.evaluate(() => window.alert('Generate'));
   const dialog = await dialogPromise;
   expect(dialog.message()).toBe('إنشاء');
   await dialog.accept();
+  await alertPromise;
 });
