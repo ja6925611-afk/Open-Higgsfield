@@ -20,6 +20,12 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(i18n_audit.classify("EN →",{}, "html-text")[0],"technical")
   self.assertEqual(i18n_audit.classify("Alloy",{}, "html-text")[0],"brand_model")
   self.assertEqual(i18n_audit.classify("Please try again.",{}, "js:string-candidate")[0],"human_review")
+ def test_js_scanner_excludes_code_but_keeps_runtime_copy(self):
+  self.assertEqual(i18n_audit.classify("studiosOv",{}, "js:string-candidate")[0],"technical")
+  self.assertEqual(i18n_audit.classify("/studio/api/providers",{}, "js:dom-sink-candidate")[0],"technical")
+  self.assertEqual(i18n_audit.classify("stroke-width=\"2\" <path>",{}, "js:dom-sink-candidate")[0],"technical")
+  self.assertEqual(i18n_audit.classify("Upload failed.",{}, "js:dom-sink-candidate")[0],"human_review")
+  self.assertEqual(i18n_audit.classify("A heavy build doesn't go with a tall height.",{}, "js:string-candidate")[0],"human_review")
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
