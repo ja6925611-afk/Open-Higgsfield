@@ -64,8 +64,8 @@
         @media (max-width: 820px) {
           html[dir="rtl"] main { margin: 0; }
           html[dir="rtl"] .content { padding: 18px 14px 64px; }
-          html[dir="rtl"] .topbar { padding-left: 12px; padding-right: 12px; gap: 8px; }
-          html[dir="rtl"] .vnav { min-width: 0; }
+          html[dir="rtl"] .topbar { padding-left: 12px; padding-right: 12px; gap: 8px; overflow-x: clip; min-width: 0; }
+          html[dir="rtl"] .vnav { min-width: 0; flex: 1 1 0; max-width: 100%; }
           html[dir="rtl"] .card { padding: 16px; }
           html[dir="rtl"] .umenu { right: calc(var(--sb-w) + 6px); width: min(312px, calc(100vw - var(--sb-w) - 18px)); }
         }
