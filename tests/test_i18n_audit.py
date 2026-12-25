@@ -7,7 +7,7 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(len(i18n_audit.PAGES),13); self.assertTrue(all(p.exists() for p in i18n_audit.PAGES))
  def test_arabic_values(self):
   t=i18n_audit.table_ar(); self.assertTrue(t)
-  self.assertTrue(all(str(v).strip() and any("\u0600"<=c<="\u06ff" for c in str(v)) for v in t.values()))
+  self.assertTrue(all(str(v).strip() and any("\\u0600"<=c<="\\u06ff" for c in str(v)) for v in t.values()))
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
@@ -15,8 +15,9 @@ class AuditTests(unittest.TestCase):
    p=Path(d)/"x.html"; p.write_text('<button title="Create video">Generate video</button><input placeholder="Enter prompt" aria-label="Search items">')
    self.assertTrue({"Create video","Generate video","Enter prompt","Search items"}<={x["text"] for x in i18n_strings.from_html(p)})
  def test_template_literal(self):
-  tick=chr(96); src="const s = "+tick+"Hello $ "+"{user}, welcome to studio"+tick+";"
-  self.assertTrue(any("{0}" in x["text"] for x in i18n_strings.from_source(src)))
+  tick=chr(96); src="const s = "+tick+"Hello ${user}, welcome to studio"+tick+";"
+  rows=i18n_strings.from_source(src)
+  self.assertTrue(any("{0}" in x["text"] for x in rows), rows)
  def test_duplicate_json_keys(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/"dup.json"; p.write_text('{"A":"x","A":"y"}')
