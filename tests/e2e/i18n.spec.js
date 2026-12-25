@@ -76,6 +76,13 @@ for (const path of pages) {
     } else if (path === '/pages/layers.html') {
       await expect(page.locator('.ly-badge').first()).toHaveText('Layers');
     }
+    await assertNoHorizontalOverflow(page, path + ' LTR 360px');
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await assertNoHorizontalOverflow(page, path + ' LTR desktop 1280px');
+
+    await setLocale(page, 'ar');
+    await assertNoHorizontalOverflow(page, path + ' RTL desktop 1280px');
   });
 }
 
