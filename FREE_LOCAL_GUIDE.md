@@ -9,7 +9,7 @@ Open Higgsfield's interface and Python package are MIT-licensed. The application
 | Text-to-image | Z-Image Turbo; SD 1.5 / SDXL entries | No | Install the local image engine and model weights first. Local reference-image editing is not implemented by these entries. |
 | Text-to-video | Wan 2.2 TI2V-5B and A14B; MiniMax H3; LTX entries | No | Requires a compatible local video engine, weights, FFmpeg and substantial GPU/RAM. Several entries are explicitly untested on real hardware. |
 | Image-to-video | Wan 2.2 TI2V-5B and selected Wan2GP entries | No | Start-frame support depends on the selected model; local reference-video/audio workflows are not implemented. |
-| Offline text-to-speech, voice cloning, music generation, voice conversion | Not implemented as a local engine in this branch | — | These endpoints currently call a cloud provider. Do not assume they are free or offline. |
+| Offline text-to-speech | Optional eSpeak NG executable, Arabic and English voices | No | Robotic/formant voice quality; Arabic pronunciation works best with fully diacritized text. |\n| Voice cloning, music generation, voice conversion | No local engine in this branch | — | These endpoints currently call a cloud provider. Do not assume they are free or offline. |
 | AI Agent, studio automation, AI clipping analysis, AI editing/upscaling | Not available as fully local workflows | Usually yes | Some file operations and FFmpeg assembly are local, but model inference/chat/transcription depends on the selected provider. |
 
 ## Set up local image generation
@@ -44,11 +44,11 @@ The library stores local video request data while a job is running. If the app p
 - DreamShaper's model page is reported by the code comments as having no clear license; avoid it until its terms are confirmed.
 - MiniMax H3 and LTX use community licenses with additional restrictions; they are not OSI-approved open-source licenses. Do not use them commercially without checking the current license.
 - Wan2GP's models each have their own terms; verify the selected model's license independently.
-- No hosted GPU, paid API, cloud credit, subscription or paid deployment is required for the local paths. Your own hardware, power, storage and internet access are still required. This repository does not provide a free hosted GPU.
+- eSpeak NG is a separate GPL-3.0-or-later dependency; it is launched as an external executable and is not bundled or linked into the MIT application. Check the current eSpeak NG license and any downstream distribution obligations.\n- No hosted GPU, paid API, cloud credit, subscription or paid deployment is required for the local paths. Your own hardware, power, storage and internet access are still required. This repository does not provide a free hosted GPU.
 
 ## Current limitations (do not mistake these for completed features)
 
-- There is no fully offline audio/music/TTS model path in this branch yet.
+- Offline TTS is available only when eSpeak NG is installed separately; it is a compact formant synthesizer, not a natural neural voice. Its Arabic support is limited and fully diacritized Arabic gives better results. Voice cloning, music generation and voice conversion remain cloud-only.
 - Local video generation is not GPU-tested by this repository's CI. The CI runner has no supported GPU inference environment, and downloading multi-gigabyte model weights in CI would be inappropriate.
 - Restart recovery re-queues a request from the start; it is not checkpoint-level continuation.
 - Several local model entries and the Windows/AMD/macOS video combinations are not verified on real hardware.

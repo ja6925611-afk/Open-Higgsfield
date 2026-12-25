@@ -41,7 +41,7 @@ log = logging.getLogger("open-higgsfield")
 
 # what calls a model (and costs money): without a key the page is sent to Settings
 NEEDS_KEY = re.compile(
-    r"^POST /studio/api/(generate/(lipsync|face-swap|face-swap-photo|ai-influencer)|pet-lipsync/(tts|song)|voices|voice-changer/convert|music/generate"
+    r"^POST /studio/api/(generate/(lipsync|face-swap|face-swap-photo|ai-influencer)|pet-lipsync/song|voices|voice-changer/convert|music/generate"
     r"|agent/sessions(/\d+/messages)?|ads/(generate|avatars/generate)|marketing/generate|shorts/(generate|script)"
     r"|faceless/(reference|channels(/\d+/(topics|episodes))?))$"
     r"|^GET /studio/api/shorts/voice-preview$")

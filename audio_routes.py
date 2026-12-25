@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import shutil
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -46,7 +48,15 @@ async def speech_options(request: Request):
     cloned = [{"id": f"cloned:{v['id']}", "label": v["name"], "model": v["model"], "voice": v["voice"], "source": "mine",
                "preview_url": v["sample_url"]} for v in library.list_voices(provider.id)]
     preset = [{**v, "source": "public", "preview_url": None} for v in provider.audio().get("speech_voices", [])]
-    return {"voices": preset + cloned, "song_styles": [{"id": s["id"], "label": s["label"]} for s in songs.STYLES],
+    local = []
+    if shutil.which("espeak-ng") or shutil.which("espeak"):
+        local = [
+            {"id": "local-espeak-ar", "label": "Arabic · Offline (eSpeak NG)", "model": "local/espeak-ng",
+             "voice": "ar", "source": "public", "preview_url": None},
+            {"id": "local-espeak-en", "label": "English · Offline (eSpeak NG)", "model": "local/espeak-ng",
+             "voice": "en-us", "source": "public", "preview_url": None},
+        ]
+    return {"voices": local + preset + cloned, "song_styles": [{"id": s["id"], "label": s["label"]} for s in songs.STYLES],
             "photo_presets": [], "avatar_photo_presets": []}
 
 
@@ -65,13 +75,56 @@ async def lipsync_song(request: Request):
     return {"url": library.save_file(await songs.trim(path.read_bytes()), "audio/mpeg")}
 
 
+async def _local_espeak_tts(text: str, voice: str) -> dict:
+    """Offline formant TTS. Arabic is available in eSpeak NG but needs full diacritics for best pronunciation."""
+    executable = shutil.which("espeak-ng") or shutil.which("espeak")
+    if not executable:
+        raise ProviderError("Install eSpeak NG to use offline speech synthesis.", 400)
+    if voice not in {"ar", "en-us"}:
+        raise ProviderError("That offline voice is not available.", 400)
+    if not text or len(text) > 5000:
+        raise ProviderError("The script must contain 1 to 5000 characters.", 400)
+    creation = library.add_creation(provider="local", mode="audio_speech",
+                                    body={"model": "local/espeak-ng", "prompt": text},
+                                    params={"voice": voice}, tool="speech", running=True)
+    try:
+        with tempfile.TemporaryDirectory(prefix="oh-espeak-") as folder:
+            source = Path(folder) / "script.txt"
+            output = Path(folder) / "speech.wav"
+            source.write_text(text, encoding="utf-8")
+            process = await asyncio.create_subprocess_exec(
+                executable, "-v", voice, "-s", "155", "-f", str(source), "-w", str(output),
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+            )
+            try:
+                _, stderr = await asyncio.wait_for(process.communicate(), timeout=120)
+            except asyncio.TimeoutError as exc:
+                process.kill()
+                await process.communicate()
+                raise ProviderError("Offline speech synthesis took too long.", 504) from exc
+            if process.returncode != 0 or not output.is_file() or output.stat().st_size <= 44:
+                detail = stderr.decode("utf-8", "replace")[-300:]
+                raise ProviderError("eSpeak NG could not synthesize this script." + ((" " + detail) if detail else ""), 500)
+            url = library.save_file(output.read_bytes(), "audio/wav")
+        library.finish_creation(creation, media=[url])
+        return {"url": url}
+    except ProviderError as exc:
+        library.finish_creation(creation, error=exc.message, status=exc.status)
+        raise
+    except Exception:
+        library.finish_creation(creation, error="Offline speech synthesis failed.")
+        raise
+
+
 @router.post("/studio/api/pet-lipsync/tts")
 async def text_to_speech(request: Request):
-    provider, key = need_key(request)
     body = await json_body(request)
     text, model, voice = (str(body.get(k) or "").strip() for k in ("text", "model", "voice"))
     if not (text and model and voice):
         raise ProviderError("Type a script and pick a voice.", 400)
+    if model == "local/espeak-ng":
+        return await _local_espeak_tts(text, voice)
+    provider, key = need_key(request)
     creation = library.add_creation(provider=provider.id, mode="audio_speech", body={"model": model, "prompt": text},
                                     params={"voice": voice}, tool="speech", running=True)
     try:
