@@ -10,3 +10,6 @@
 .ap-flow .ap-video{background:rgba(139,123,255,.18);color:inherit}
 .ap-card .btn{align-self:flex-start;text-decoration:none}
 .ap-card small{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-faint)}
+
+/* Keep the app cards inside the narrow content area beside the fixed studio rail. */
+@media(max-width:560px){.ap{padding-inline:14px}.ap-grid{grid-template-columns:minmax(0,1fr)}.ap-card{min-width:0}}
