@@ -68,7 +68,11 @@ def scan_python_file(path):
    out=""
    for value in node.values:
     if isinstance(value,ast.Constant) and isinstance(value.value,str): out+=value.value
-    elif isinstance(value,ast.FormattedValue):\n    try: key=ast.unparse(value.value)\n    except Exception: key="0"\n    key=re.sub(r"[^A-Za-z0-9_]+","_",key).strip("_") or "0"\n    out+="{"+key+"}"
+    elif isinstance(value,ast.FormattedValue):
+     try: key=ast.unparse(value.value)
+     except Exception: key="0"
+     key=re.sub(r"[^A-Za-z0-9_]+","_",key).strip("_") or "0"
+     out+="{"+key+"}"
    return out
   return None
  for node in ast.walk(tree):
