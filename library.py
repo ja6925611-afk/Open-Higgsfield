@@ -103,7 +103,7 @@ def _create_tables() -> None:
             CREATE TABLE IF NOT EXISTS creations (
                 id TEXT PRIMARY KEY, ts TEXT NOT NULL, provider TEXT NOT NULL, mode TEXT NOT NULL, model TEXT NOT NULL,
                 status INTEGER NOT NULL, running INTEGER NOT NULL DEFAULT 0, prompt TEXT NOT NULL DEFAULT '', error TEXT,
-                params TEXT, tool TEXT NOT NULL DEFAULT '', job_id TEXT, media TEXT NOT NULL DEFAULT '[]');
+                params TEXT, tool TEXT NOT NULL DEFAULT '', job_id TEXT, media TEXT NOT NULL DEFAULT '[]', request TEXT);
             CREATE INDEX IF NOT EXISTS creations_job ON creations (job_id);
             CREATE TABLE IF NOT EXISTS uploads (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, file TEXT NOT NULL, media_type TEXT NOT NULL, filename TEXT,
@@ -117,9 +117,16 @@ def _create_tables() -> None:
                 id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, steps TEXT NOT NULL DEFAULT '[]',
                 created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
         """)
-        # an image request that was still open when the app stopped cannot be picked up again
-        conn.execute("UPDATE creations SET running = 0, status = 500, error = 'Interrupted: the app was restarted.' "
-                     "WHERE running = 1")
+        # Migrate existing libraries created before durable local-video requests were stored.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(creations)")}
+        if "request" not in columns:
+            conn.execute("ALTER TABLE creations ADD COLUMN request TEXT")
+        # Re-queue local videos with a saved request; other interrupted jobs cannot be resumed.
+        conn.execute(
+            "UPDATE creations SET running = 0, status = 500, error = 'Interrupted: the app was restarted.' "
+            "WHERE running = 1 AND NOT (provider = 'local' AND mode = 'video' "
+            "AND job_id LIKE 'local-%' AND request IS NOT NULL)"
+        )
 
 
 def now() -> str:
@@ -159,10 +166,11 @@ def add_creation(*, provider: str, mode: str, body: dict, params: Optional[dict]
     creation_id = "local_" + uuid.uuid4().hex
     with _db() as conn:
         conn.execute(
-            "INSERT INTO creations (id, ts, provider, mode, model, status, running, prompt, error, params, tool, job_id) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO creations (id, ts, provider, mode, model, status, running, prompt, error, params, tool, job_id, request) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (creation_id, now(), provider, mode, str(body.get("model") or ""), status, int(running),
-             str(body.get("prompt") or ""), error, json.dumps(params) if params else None, tool, job_id))
+             str(body.get("prompt") or ""), error, json.dumps(params) if params else None, tool, job_id,
+             json.dumps(body, ensure_ascii=False) if provider == "local" and mode == "video" else None))
     return creation_id
 
 
@@ -170,10 +178,10 @@ def finish_creation(creation_id: str, media: Optional[list[str]] = None, error: 
                     status: int = 500) -> None:
     with _db() as conn:
         if error:
-            conn.execute("UPDATE creations SET running = 0, status = ?, error = ? WHERE id = ?",
+            conn.execute("UPDATE creations SET running = 0, status = ?, error = ?, request = NULL WHERE id = ?",
                          (status, error, creation_id))
         else:
-            conn.execute("UPDATE creations SET running = 0, status = 200, error = NULL, media = ? WHERE id = ?",
+            conn.execute("UPDATE creations SET running = 0, status = 200, error = NULL, media = ?, request = NULL WHERE id = ?",
                          (json.dumps(media or []), creation_id))
 
 
@@ -183,7 +191,26 @@ def set_params(creation_id: str, params: dict) -> None:
 
 
 def _creation(row: sqlite3.Row) -> dict:
-    return {**dict(row), "media": json.loads(row["media"]), "params": json.loads(row["params"]) if row["params"] else None}
+    return {**dict(row), "media": json.loads(row["media"]),
+            "params": json.loads(row["params"]) if row["params"] else None,
+            "request": json.loads(row["request"]) if row["request"] else None}
+
+
+def resumable_local_jobs() -> list[dict]:
+    """Local videos whose request was persisted and whose process stopped before completion."""
+    with _db() as conn:
+        rows = conn.execute(
+            "SELECT * FROM creations WHERE provider = 'local' AND mode = 'video' "
+            "AND job_id LIKE 'local-%' AND running = 1 AND status < 400 "
+            "AND media = '[]' AND request IS NOT NULL ORDER BY ts"
+        ).fetchall()
+    return [_creation(row) for row in rows]
+
+
+def mark_creation_running(creation_id: str) -> None:
+    with _db() as conn:
+        conn.execute("UPDATE creations SET running = 1, status = 202, error = NULL WHERE id = ?",
+                     (creation_id,))
 
 
 def creation_by_job(provider: str, job_id: str) -> Optional[dict]:

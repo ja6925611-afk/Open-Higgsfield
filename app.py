@@ -70,6 +70,16 @@ async def lifespan(_: FastAPI):
     library.init()
     studios_app.init(f"http://127.0.0.1:{PORT}")
     library.ensure_tenant(hosted.NO_KEY)
+    if not hosted.HOSTED:
+        for creation in library.resumable_local_jobs():
+            try:
+                start_local_video(creation["request"], creation_id=creation["id"], job_id=creation["job_id"])
+                log.info("re-queued interrupted local video %s from its saved request", creation["job_id"])
+            except ProviderError as exc:
+                library.finish_creation(creation["id"], error=exc.message, status=exc.status)
+            except Exception:
+                log.exception("could not re-queue interrupted local video %s", creation["job_id"])
+                library.finish_creation(creation["id"], error="Could not resume this local video request.")
     task = asyncio.create_task(collector())
     yield
     task.cancel()
@@ -433,12 +443,16 @@ async def make_local_video(creation: str, job: dict) -> None:
         library.finish_creation(creation, error="Generation failed")
 
 
-def start_local_video(body: dict) -> dict:
+def start_local_video(body: dict, *, creation_id: Optional[str] = None, job_id: Optional[str] = None) -> dict:
     job = localgen.video_job(body, library.file_path)
-    job_id = "local-" + uuid.uuid4().hex
-    creation = library.add_creation(provider=localgen.PROVIDER_ID, mode="video", body=body, running=True,
-                                    job_id=job_id, params=reuse_params("video", body), tool="")
-    task = asyncio.create_task(make_local_video(creation, job))
+    if not job_id:
+        job_id = "local-" + uuid.uuid4().hex
+    if not creation_id:
+        creation_id = library.add_creation(provider=localgen.PROVIDER_ID, mode="video", body=body, running=True,
+                                            job_id=job_id, params=reuse_params("video", body), tool="")
+    else:
+        library.mark_creation_running(creation_id)
+    task = asyncio.create_task(make_local_video(creation_id, job))
     _local_videos.add(task)
     task.add_done_callback(_local_videos.discard)
     return {"id": job_id, "status": "queued"}
