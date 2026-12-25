@@ -41,7 +41,8 @@
       rtl.id = "oh-rtl-style";
       rtl.textContent = `
         html[dir="rtl"], html[dir="rtl"] body { direction: rtl; }
-        html[dir="rtl"] body { text-align: start; }
+        html[dir="rtl"] body { text-align: start; font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
+        html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] button, html[dir="rtl"] select { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif; }
         html[dir="rtl"] aside, html[dir="rtl"] #sb { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border-subtle); }
         html[dir="rtl"] main { margin-left: 0; margin-right: var(--sb-w); }
         html[dir="rtl"] #setNav, html[dir="rtl"] #devNav { left: auto; right: var(--sb-w); border-right: 0; border-left: 1px solid var(--border); }
