@@ -18,7 +18,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-6d5df6)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-6d5df6?logo=discord&logoColor=white)](https://discord.gg/wQ69enqVuq)
 
-**[Try it online](https://videorouter.sh/open-higgsfield/)** &nbsp;·&nbsp; **[Download](#download-the-desktop-app)** &nbsp;·&nbsp; **[Docker](#run-it-with-docker)** &nbsp;·&nbsp; **[Docs](https://videorouter.sh/open-higgsfield/docs)** &nbsp;·&nbsp; **[CLI &amp; MCP](#command-line-and-mcp-for-developers-and-ai-assistants)**
+**[Try it online](https://videorouter.sh/open-higgsfield/)** &nbsp;·&nbsp; **[Download](#download-the-desktop-app)** &nbsp;·&nbsp; **[Docker](#run-it-with-docker)** &nbsp;·&nbsp; **[Free local guide](FREE_LOCAL_GUIDE.md)** &nbsp;·&nbsp; **[Docs](https://videorouter.sh/open-higgsfield/docs)** &nbsp;·&nbsp; **[CLI &amp; MCP](#command-line-and-mcp-for-developers-and-ai-assistants)**
 
 <a href="https://www.youtube.com/watch?v=N2uzu5WOcKc"><img src="https://img.youtube.com/vi/N2uzu5WOcKc/maxresdefault.jpg" width="760" alt="Watch the Open Higgsfield video on YouTube"></a>
 
@@ -43,13 +43,13 @@ Then open http://localhost:8787, paste a [VideoRouter](https://videorouter.sh/ap
 |---|---|
 | **Image** | Text to image and edit with reference pictures (GPT Image, FLUX.3, Seedream 5.5, Nano Banana, Qwen-Image, Ideogram and more), upscale |
 | **Video** | Text, image (start and end frame) and reference to video (Seedance 2.6, Kling 4.5 Preview, Muse Video 2, Veo 3.1, Wan 3.0, HappyWan, MiniMax H3, Hailuo, Vidu, PixVerse V7 and more); edit, extend, upscale, motion control, remix, lip sync, face swap |
-| **Audio** | Text to speech (82 voices), voice cloning, voice changer (a recording or live), music |
+| **Audio** | Cloud speech (82 voices), voice cloning, voice changer and music; optional offline Arabic/English eSpeak NG TTS when installed (formant/robotic voice, not neural) |
 | **Apps** | AI Agent, Ads, Marketing, Shorts and Faceless studios, Workflows, AI Clipping, AI Influencer, Vibe Motion |
 | **Cloud APIs (your own key)** | [VideoRouter](https://videorouter.sh/api-keys) (everything), [OpenRouter](https://openrouter.ai/keys) (pictures, video, AI Clipping), [Vercel AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok) (pictures, video). The [provider table](#pick-your-api-provider) lists what each one covers |
 | **On your own GPU (no key)** | 19 models: Z-Image, SDXL, Stable Diffusion 1.5, FLUX, Qwen-Image (pictures); MiniMax H3, Wan 2.1 and 2.2, LTX, HunyuanVideo (video), through [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) or [Wan2GP](https://github.com/deepbeepmeep/Wan2GP). One-click engine on a Mac with Apple silicon and on Windows; build it yourself on Linux. [Details](#run-models-on-your-own-gpu) |
 | **For developers** | A [CLI and an MCP server](#command-line-and-mcp-for-developers-and-ai-assistants) (Claude Code, Cursor, Codex), an HTTP API, and a code base where a new provider or local model is a few lines |
 
-## Screenshots
+**Free local use:** local image/video models do not need an API key or per-generation service. Offline speech is available through optional eSpeak NG. Cloud models, music, voice cloning and several studio actions remain provider-dependent and may be billed. See the [free local setup and limitations](FREE_LOCAL_GUIDE.md) before choosing a model.\n\n## Screenshots
 
 **Image**: create pictures with GPT Image, FLUX, Seedream and more
 
