@@ -34,7 +34,7 @@ Restart Open Higgsfield after installation. The local TTS output is WAV. eSpeak 
 
 ## Set up local video generation
 
-The built-in stable-diffusion.cpp path requires Linux with the CUDA toolkit and compiler for the supplied build script, plus FFmpeg. Build it with:
+The built-in stable-diffusion.cpp path requires a compatible compiler and FFmpeg. The supplied script builds with CUDA on Linux and Metal on macOS; Windows users should use the separately installed Wan2GP path unless they build and validate the engine themselves. Build it with:
 
 ~~~sh
 sh scripts/build_video_engine.sh
