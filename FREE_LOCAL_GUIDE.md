@@ -46,6 +46,16 @@ Alternatively, install Wan2GP separately and configure its local folder in the a
 
 **Important audio distinction:** Wan 2.2 TI2V-5B produces video frames, not a speech/music soundtrack. The app's FFmpeg conversion does not invent audio. Use the optional offline eSpeak NG voiceover for a separate WAV track, or select an audio-capable local model such as MiniMax H3 / LTX only after checking its much larger resource needs and license. H3/LTX model audio support does not make the separate voice-cloning, voice-conversion or music-generation endpoints local.
 
+## Run a real local MP4 smoke test
+
+After installing the local video engine and downloading the Wan 2.2 TI2V-5B weights in the app, start Open Higgsfield on the same computer and run:
+
+```bash
+python scripts/smoke_local_video.py --seconds 2 --output ./smoke.mp4
+```
+
+The script submits a keyless local job to the running app, polls its job ID, downloads the MP4 and validates the video stream with `ffprobe`. It does not download weights, use a hosted provider or spend API credits. It fails clearly if the server, engine, model files or FFmpeg tools are missing. The default test is a 2-second 480p clip; allow several minutes and enough disk space. Wan 2.2 TI2V-5B does not produce an audio track.
+
 ## Persistence and restart behavior
 
 The library stores local video request data while a job is running. If the app process stops unexpectedly, it re-queues the same request on the next local startup, provided the model and its referenced input files are still available. This restarts inference from the beginning; it does **not** restore GPU memory or resume an internal model checkpoint. A request is cleared from the recovery payload after success or failure.
