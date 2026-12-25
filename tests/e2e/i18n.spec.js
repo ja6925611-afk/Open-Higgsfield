@@ -9,6 +9,36 @@ const pages = [
 
 // Set the preference after the first navigation. addInitScript would run again
 // on every reload and overwrite the locale change being tested.
+async function assertNoHorizontalOverflow(page, path) {
+  const layout = await page.evaluate(() => {
+    const offenders = [...document.querySelectorAll('body *')].map((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        tag: el.tagName.toLowerCase(),
+        id: el.id || '',
+        className: typeof el.className === 'string' ? el.className : '',
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        display: style.display,
+        position: style.position
+      };
+    }).filter((x) => x.width > 0 && x.display !== 'none' &&
+      (x.left < -1 || x.right > innerWidth + 1)).slice(0, 16);
+    return {
+      viewport: innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      offenders
+    };
+  });
+  expect(
+    layout.documentWidth,
+    path + ' horizontal overflow at ' + layout.viewport + 'px: ' + JSON.stringify(layout)
+  ).toBeLessThanOrEqual(layout.viewport + 1);
+}
+
 async function setLocale(page, code) {
   await page.evaluate((value) => {
     localStorage.setItem('oh_lang', value);
@@ -25,14 +55,10 @@ for (const path of pages) {
 
     await setLocale(page, 'ar');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect.poll(() => page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth + 1
-    )).toBeTruthy();
+    await assertNoHorizontalOverflow(page, path + ' RTL 390px');
 
     await page.setViewportSize({ width: 360, height: 800 });
-    await expect.poll(() => page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth + 1
-    )).toBeTruthy();
+    await assertNoHorizontalOverflow(page, path + ' RTL 360px');
 
     await setLocale(page, 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
