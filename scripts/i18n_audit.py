@@ -13,6 +13,13 @@ CODE_TOKEN=re.compile(r"^(?:#[0-9a-fA-F]{6}|EN\s*→|tts-\d+|[a-z][a-z0-9]*_[a-z
 JS_NON_TEXT=re.compile(r"^(?:[/#.<\[]|(?:aria|data)-[a-z0-9-]+$|[A-Za-z0-9_.-]+/[A-Za-z0-9_.+-]+$|[A-Za-z0-9_.-]+\.(?:js|css|html|png|jpg|svg|mp3|wav|mp4)$|[A-Za-z0-9_-]+-[A-Za-z0-9_-]+$)")
 BT=chr(96); LIT=re.compile(r'"((?:\\.|[^"\\])*)"|\'((?:\\.|[^\'\\])*)\'|'+re.escape(BT)+r'((?:\\.|[^'+re.escape(BT)+r'\\])*)'+re.escape(BT))
 SINK=re.compile(r"\b(textContent|innerHTML|innerText|outerHTML|insertAdjacentHTML|alert|confirm|prompt|placeholder|setAttribute)\b")
+PY_ERROR_PATTERNS=[
+ re.compile(r"\\bProviderError\\(\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]"),
+ re.compile(r"\\berror\\(\\s*\\d+\\s*,\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]"),
+ re.compile(r"\\bHTTPException\\([^)]*?detail\\s*=\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]",re.S),
+ re.compile(r"\\bJSONResponse\\([^)]*?['\\\"](?:error|detail)['\\\"]\\s*:\\s*f?['\\\"]([^'\\\"]{4,})['\\\"]",re.S),
+]
+
 def norm(s): return re.sub(r"\s+"," ",html.unescape(str(s))).strip()
 def readable(s):
  s=norm(s); letters=re.findall(r"[A-Za-z\u0600-\u06ff]",s)
@@ -42,11 +49,24 @@ def classify(s,t,src):
  if BRAND.search(s) or s in VOICE_NAMES: return "brand_model","brand/model/voice name; excluded"
  if CODE_TOKEN.fullmatch(s) or ("_" in s and re.fullmatch(r"[a-z0-9_, ]+",s)) or s in {"✦ Aa",">_ MCP","EN →","#FFFFFF"} or TECH.fullmatch(s) or (re.fullmatch(r"[A-Z0-9 ._:/+-]{2,24}",s) and not re.search(r"[a-z]",s)): return "technical","technical/decorative/API token; excluded"
  if src=="js:camera-prompt": return "prompt_template","English prompt fragment sent to the model; not displayed as UI copy"
+ if src=="python-error-dynamic" and ("{" in s or "}" in s): return "human_review","server error includes runtime interpolation"
  if src.startswith("js:"):
   if CODE_TOKEN.fullmatch(s) or JS_NON_TEXT.match(s) or s in JS_TOKENS or ("<" in s and ">" in s) or s.startswith("(?!") or s.startswith("+ (") or " + " in s or any(x in s for x in ("data-","viewBox=","height=","stroke-width=","onclick=","loading=","role=","aria-","alt=","download=","calc(","(hover: none)",".style.display",".classList","escapeHtml(","tm dur")) or (" " not in s and s.islower()) or (re.fullmatch(r"[a-z0-9_-]+(?: [a-z0-9_-]+)+",s) and any("-" in w or "_" in w for w in s.split())) or re.fullmatch(r"[MmLlHhVvCcSsQqTtAaZz0-9., -]+",s): return "technical","code, selector, enum or protocol token; excluded"
   return "human_review","dynamic text candidate; review in runtime context"
  if re.search(r"\{\d+\}|\b(error|failed|loading|working|wait|generat)\b",s,re.I): return "human_review","dynamic candidate; review in runtime context"
  return "untranslated","no exact Arabic dictionary key"
+def scan_python_file(path):
+ src=path.read_text(encoding="utf-8",errors="replace")
+ try: name=str(path.relative_to(ROOT))
+ except ValueError: name=path.name
+ rows=[]
+ for pattern in PY_ERROR_PATTERNS:
+  for m in pattern.finditer(src):
+   s=norm(m.group(1))
+   if not readable(s): continue
+   kind="python-error-dynamic" if "{" in s or "}" in s else "python-error"
+   rows.append({"text":s,"file":name,"source_type":kind,"line":src.count("\\n",0,m.start())+1})
+ return rows
 def scan():
  t=table_ar(); rec={}
  for p in PAGES:
@@ -63,6 +83,9 @@ def scan():
    if len(raw)>300 or not readable(raw): continue
    kind="js:camera-prompt" if p.name=="camera.js" else ("js:dom-sink-candidate" if SINK.search(src[max(0,m.start()-400):m.start()+400]) else "js:string-candidate"); s=norm(raw); n=src.count("\n",0,m.start())+1
    rec[(s,str(p.relative_to(ROOT)),kind)]={"text":s,"file":str(p.relative_to(ROOT)),"source_type":kind,"line":n}
+ for p in ROOT.rglob("*.py"):
+  if any(part in {".git",".venv","venv","__pycache__","node_modules","tests","scripts","build","dist"} for part in p.parts): continue
+  for x in scan_python_file(p): rec[(x["text"],x["file"],x["source_type"])]=x
  out=list(rec.values())
  for x in out: x["status"],x["reason"]=classify(x["text"],t,x["source_type"])
  out.sort(key=lambda x:(x["status"],x["file"],x["line"])); c=Counter(x["status"] for x in out); eligible=c["translated"]+c["untranslated"]+c["human_review"]

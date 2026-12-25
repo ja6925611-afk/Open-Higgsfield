@@ -41,6 +41,18 @@ class AuditTests(unittest.TestCase):
   self.assertEqual(i18n_audit.classify("shot on a modular 8K digital cinema camera",{}, "js:camera-prompt")[0],"prompt_template")
   self.assertEqual(i18n_audit.classify("Modular 8K digital",{"Modular 8K digital":"كاميرا رقمية معيارية"}, "js:camera-prompt")[0],"translated")
   self.assertEqual(i18n_audit.classify("@Image",{}, "js:string-candidate")[0],"technical")
+ def test_python_api_errors_are_included_in_audit(self):
+  import tempfile
+  from pathlib import Path
+  with tempfile.TemporaryDirectory() as folder:
+   p=Path(folder)/"routes.py"
+   p.write_text('raise ProviderError("Pick a model.", 400)\\nreturn error(400, f"Missing file {name}")\\nraise HTTPException(status_code=400, detail="Upload failed.")',encoding="utf-8")
+   rows=i18n_audit.scan_python_file(p)
+  texts={x["text"]:x["source_type"] for x in rows}
+  self.assertEqual(texts["Pick a model."],"python-error")
+  self.assertEqual(texts["Missing file {name}"],"python-error-dynamic")
+  self.assertEqual(texts["Upload failed."],"python-error")
+  self.assertEqual(i18n_audit.classify("Missing file {name}",{},"python-error-dynamic")[0],"human_review")
  def test_inventory_counts(self):
   r=i18n_audit.scan(); self.assertGreater(r["total_detected"],0); self.assertEqual(r["total_detected"],sum(r["counts"].values()))
  def test_html_text_and_attributes(self):
