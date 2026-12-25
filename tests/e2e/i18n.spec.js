@@ -26,10 +26,30 @@ async function assertNoHorizontalOverflow(page, path) {
       };
     }).filter((x) => x.width > 0 && x.display !== 'none' &&
       (x.left < -1 || x.right > innerWidth + 1)).slice(0, 16);
+    const scrollContributors = [...document.querySelectorAll('body *')].map((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return {
+        tag: el.tagName.toLowerCase(),
+        id: el.id || '',
+        className: typeof el.className === 'string' ? el.className : '',
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+        whiteSpace: style.whiteSpace,
+        overflowX: style.overflowX,
+        position: style.position
+      };
+    }).filter((x) => x.display !== 'none' && x.scrollWidth > x.clientWidth + 1)
+      .slice(0, 20);
     return {
       viewport: innerWidth,
       documentWidth: document.documentElement.scrollWidth,
       bodyWidth: document.body.scrollWidth,
+      rootClientWidth: document.documentElement.clientWidth,
+      bodyClientWidth: document.body.clientWidth,
+      scrollContributors,
       offenders
     };
   });
