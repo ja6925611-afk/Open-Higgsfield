@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run a real, keyless local Wan 2.2 video smoke test against a running Open Higgsfield server.
+"""Run a real, keyless local Wan 2.2 or LTX-2.5 video smoke test against a running Open Higgsfield server.
 
 This script does not download model weights and does not call a hosted provider.
-The local model and video engine must already be installed.
+The selected local model and its runtime/weights must already be installed.
 """
 from __future__ import annotations
 
@@ -32,8 +32,9 @@ def parse_args() -> argparse.Namespace:
 async def main() -> int:
     args = parse_args()
     ffprobe = shutil.which("ffprobe")
-    if not ffprobe:
-        print("ffprobe is required to validate the generated MP4. Install FFmpeg first.", file=sys.stderr)
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffprobe or not ffmpeg:
+        print("ffprobe and ffmpeg are required to validate and decode the generated MP4. Install FFmpeg first.", file=sys.stderr)
         return 2
 
     base = args.base_url.rstrip("/")
@@ -96,7 +97,8 @@ async def main() -> int:
             return 2
 
     probe = subprocess.run(
-        [ffprobe, "-v", "error", "-show_entries", "format=format_name,duration:stream=codec_type,codec_name,width,height",
+        [ffprobe, "-v", "error", "-count_frames", "-show_entries",
+         "format=format_name,duration:stream=codec_type,codec_name,width,height,nb_read_frames",
          "-of", "json", str(args.output)],
         capture_output=True, text=True, timeout=30,
     )
@@ -108,6 +110,20 @@ async def main() -> int:
     if not video_streams or args.output.stat().st_size == 0:
         print("The downloaded output is not a valid video file.", file=sys.stderr)
         return 1
+    video_frames = int(video_streams[0].get("nb_read_frames") or 0)
+    duration = float(metadata.get("format", {}).get("duration") or 0)
+    if video_frames < 2 or duration <= 0:
+        print("The MP4 has no decodable video frames or a valid duration.", file=sys.stderr)
+        return 1
+    decode = subprocess.run([ffmpeg, "-v", "error", "-i", str(args.output), "-f", "null", "-"],
+                            capture_output=True, text=True, timeout=300)
+    if decode.returncode:
+        print(f"FFmpeg could not decode the complete MP4: {decode.stderr[-2000:]}", file=sys.stderr)
+        return 1
+    audio_streams = [s for s in metadata.get("streams", []) if s.get("codec_type") == "audio"]
+    if args.model == "local/ltx-2.5" and not audio_streams:
+        print("LTX-2.5 must return a synchronized audio stream; none was found.", file=sys.stderr)
+        return 1
     print(json.dumps({
         "result": "success",
         "job_id": job_id,
@@ -115,9 +131,11 @@ async def main() -> int:
         "bytes": args.output.stat().st_size,
         "format": metadata.get("format", {}).get("format_name"),
         "duration": metadata.get("format", {}).get("duration"),
+        "decoded_video_frames": video_frames,
         "video": video_streams[0],
-        "audio_streams": [s for s in metadata.get("streams", []) if s.get("codec_type") == "audio"],
-        "note": "Wan 2.2 TI2V-5B is silent; an audio stream is not expected.",
+        "audio_streams": audio_streams,
+        "audio_required": args.model == "local/ltx-2.5",
+        "note": "Wan 2.2 TI2V-5B is silent; LTX-2.5 must include generated audio.",
     }, ensure_ascii=False, indent=2))
     return 0
 

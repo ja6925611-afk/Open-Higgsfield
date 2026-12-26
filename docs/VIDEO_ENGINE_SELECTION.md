@@ -67,6 +67,16 @@ Do not treat LTX-2.5 as an unrestricted free/commercial engine:
 
 Accordingly, LTX-2.5 remains a **technical candidate / local evaluation adapter**, not the approved free-commercial default. Do not advertise or monetize LTX-backed generation until written licensing clearance is obtained. No API, trial credits, or cloud inference is used by this integration.
 
+### Repeatable first-video command (no cloud API)
+
+After the preflight passes, the user has accepted the LTX-2.5 model terms, and the official local runtime + weights are installed, start Open-Higgsfield and run:
+
+```bash
+python scripts/smoke_local_video.py --model local/ltx-2.5 --seconds 2 --output artifacts/ltx25-first.mp4
+```
+
+For a same-prompt, same-seed comparison with Wan 2.2, run the same command with `--model local/wan2.2-ti2v-5b` and compare the resulting MP4s. The smoke script verifies a real local job, downloads the resulting file from the local app, counts decodable frames with ffprobe, decodes the complete MP4 with ffmpeg, and requires an audio stream for LTX-2.5. Wan TI2V-5B is expected to be silent. No API key is required.
+
 ## Next validation gate
 
 On a machine meeting the official minimum, run:
