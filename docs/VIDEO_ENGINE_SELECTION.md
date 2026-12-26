@@ -55,6 +55,18 @@ This host fails every LTX-2.5 minimum (32 GiB VRAM, 32 GiB RAM, 100 GiB free dis
 - no LTX-2.5 video was generated;
 - no visual/audio superiority over Wan 2.2 is claimed.
 
+## Important commercial-license gate (reviewed 2026-12-26)
+
+The model weights are **not Apache-2.0**. The current LTX-2.x Community License (dated 2026-08-11, amended 2026-11-11) applies to LTX-2.5 weights and is a separate, use-restricted license. The code repository is Apache-2.0 only for the inference code.
+
+Do not treat LTX-2.5 as an unrestricted free/commercial engine:
+- Entities with annual revenue of at least US$10 million (aggregated with controlled affiliates/subsidiaries) need a paid Commercial Use Agreement for commercial use.
+- Section 2.2's non-commercial exception excludes revenue-generating activity (direct or indirect), end-user-facing production use, and commercial model training/fine-tuning/distillation.
+- Attachment A item 20 prohibits using LTX-2.x in a product, service, or application that directly competes with Lightricks' commercial offerings or is designed to replace/substitute those offerings, without a separate commercial license. Because Open-Higgsfield is a video-generation studio, this clause is a material risk and must be resolved with Lightricks in writing before enabling LTX-2.5 for a public/commercial deployment. The $10M revenue threshold does not waive item 20.
+- Redistribution/hosting requires passing through the complete license and making its use restrictions enforceable; transparency/watermark/provenance safeguards must not be disabled.
+
+Accordingly, LTX-2.5 remains a **technical candidate / local evaluation adapter**, not the approved free-commercial default. Do not advertise or monetize LTX-backed generation until written licensing clearance is obtained. No API, trial credits, or cloud inference is used by this integration.
+
 ## Next validation gate
 
 On a machine meeting the official minimum, run:

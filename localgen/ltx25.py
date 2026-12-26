@@ -94,7 +94,7 @@ def hardware_report(require_model_space: bool = True) -> dict:
         try:
             driver_out = subprocess.run([shutil.which("nvidia-smi")], check=True, capture_output=True,
                                         text=True, timeout=10).stdout
-            match = re.search(r"CUDA Version:\\s*(\\d+\\.\\d+)", driver_out)
+            match = re.search(r"CUDA Version:\s*(\d+\.\d+)", driver_out)
             cuda_version = match.group(1) if match else None
         except (OSError, subprocess.SubprocessError):
             cuda_version = None
