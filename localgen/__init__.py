@@ -224,6 +224,7 @@ MODELS = {
     "local/ltx-2.5": {
         "key": "ltx25", "label": "ltx-2.5", "creator": "Lightricks", "kind": "video", "engine": "ltx25",
         "steps": 8, "cfg_scale": 1.0, "fps": 24, "frames": {2: 49, 5: 121},
+        "ratios": ["16:9", "9:16", "1:1", "3:2", "2:3"],
         "modes": ["text_to_video", "image_to_video"], "end_image": False,
         "license": "LTX-2.x Community License (weights; separate from Apache-2.0 code). Under US$10M may use commercially subject to restrictions; >=US$10M requires paid agreement. Attachment A item 20 may require separate clearance for competing products.",
         "files": [],
@@ -393,11 +394,11 @@ def _host(slug: str) -> dict:
         "slug": slug, "provider": "This computer",
         "modes": model.get("modes", ["text_to_video", "image_to_video"]) if video else ["text_to_image"],
         "price": "Free" if ready_to_use else "Free, needs setup", "price_value": 0 if ready_to_use else None,
-        "end_image": video and model.get("end_image", True), "ratios": list(VIDEO_SIZES if video else model.get("sizes", SIZES)),
+        "end_image": video and model.get("end_image", True), "ratios": list(model.get("ratios", VIDEO_SIZES) if video else model.get("sizes", SIZES)),
         "img_tiers": [], "img_qualities": [], "custom_size": "",
         "durations": [float(s) for s in model.get("frames", VIDEO_FRAMES)] if video else None,
-        "ref_max_total_secs": None, "resolutions": ["480p"] if video else [], "res_prices": None,
-        "ref_video_billed": False, "default_resolution": "480p" if video else None, "img_formats": [],
+        "ref_max_total_secs": None, "resolutions": (["720p"] if _ltx25(slug) else ["480p"]) if video else [], "res_prices": None,
+        "ref_video_billed": False, "default_resolution": ("720p" if _ltx25(slug) else "480p") if video else None, "img_formats": [],
         "img_backgrounds": [], "img_format_text_only": False}
 
 
