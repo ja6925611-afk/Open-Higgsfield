@@ -5,7 +5,7 @@ test('Arabic offline TTS generates playable non-empty WAV from the real studio U
   await page.goto('/studio?kind=audio', { waitUntil: 'domcontentloaded' });
   // The audio query parameter selects Voice Studio during the app's own boot sequence.
   await expect(page.locator('#stVoiceStudioView')).toBeVisible();
-  await page.locator('#vstTabTts').click();
+  await page.locator('#vstVTabs button[data-t="tts"]').click();
 
   const optionsResponse = await request.get('/studio/api/pet-lipsync/options');
   expect(optionsResponse.ok()).toBeTruthy();
