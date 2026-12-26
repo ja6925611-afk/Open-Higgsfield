@@ -176,6 +176,12 @@ async def catalog(request: Request, kind: str = "video", local: bool = False):
     return {"models": localgen.add_to_catalog(models, kind) if local and not hosted.HOSTED else models}
 
 
+@app.get("/studio/api/local/ltx25/preflight")
+async def ltx25_preflight():
+    """Read-only hardware/runtime/model preflight; never downloads weights."""
+    return localgen.ltx25.status()
+
+
 @app.get("/studio/api/local/models/{name}")
 async def local_model(name: str):
     if hosted.HOSTED or f"local/{name}" not in localgen.MODELS:

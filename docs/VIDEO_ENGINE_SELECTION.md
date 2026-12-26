@@ -1,0 +1,71 @@
+# Video-engine selection and LTX-2.5 integration
+
+**Status: candidate integrated, not yet approved as the production winner. No video weights were downloaded and no video generation was claimed.**
+
+## Decision
+
+LTX-2.5 is the first candidate in the local engine picker because its official 2.5 release introduces native multi-shot generation, character/scene/lighting/voice continuity across cuts, a stronger distilled checkpoint, a diffusion video decoder, and synchronized audio-video generation. The official pipeline offers both a fast distilled path and a slower production-quality DFR refinement path. These are concrete workflow advantages over the current Wan 2.2 TI2V-5B path, which generates silent video and generally needs a separate audio workflow.
+
+This is **not** a claim that LTX-2.5 has already beaten Wan 2.2 in a blind visual-quality test. No matched hardware, prompt set, output videos, or independent benchmark runs were available in this environment. Faces, character identity, camera motion, and cinematic realism must be evaluated with a fixed prompt/seed/reference suite before LTX-2.5 becomes the default winner.
+
+## Official sources, code, weights, and license
+
+- Code/runtime: https://github.com/Lightricks/LTX-2 — Apache-2.0.
+- LTX-2.5 weights: https://huggingface.co/Lightricks/LTX-2.5 — LTX-2.x Community License, not Apache-2.0.
+- Official model card quick start: https://github.com/Lightricks/LTX-2#-quick-start
+- Official hardware guide: https://docs.ltx.io/open-source-model/getting-started/system-requirements
+- Official model guide: https://docs.ltx.io/models/ltx-2-5
+
+The official distilled component pack (22B transformer, Gemma 4 12B LTX text encoder, video VAE, audio VAE, and spatial upscaler) is about **66 GiB**. The model page requires accepting its terms; a Hugging Face read token may be needed for gated access. This project does not store or request that token.
+
+### License boundary
+
+The inference code is Apache-2.0. The weights are licensed separately under LTX-2.x Community License. Entities with annual revenue of at least US$10 million (aggregating affiliates and subsidiaries under common control) need a paid commercial agreement for commercial use. Other use restrictions apply below that threshold too. A no-cost commercial right is therefore conditional, not unconditional. The hosted API has separate pricing and terms; this integration calls the local official pipeline only.
+
+## Comparison (evidence-based limits)
+
+| Dimension | LTX-2.5 | Wan 2.2 | CogVideoX |
+|---|---|---|---|
+| Faces / detail | Official 2.5 notes sharper faces/textures from the diffusion decoder; no independent matched face benchmark found | Strong 720p T2V/I2V capability; no native synchronized audio in TI2V-5B | Older generation; 5B/1.5 variants support 768p-class output, but no comparable face test |
+| Character continuity | Native multi-shot explicitly targets character/environment/lighting/voice consistency across cuts | Can condition on images/first frame; no equivalent native multi-shot guarantee in TI2V-5B | No official native multi-shot continuity guarantee found |
+| Camera / natural motion | Complex camera/action prompting via Gemma 4 12B; motion quality still needs matched test | Strong motion-oriented video model; 24fps TI2V-5B | Earlier generation and 8/16fps variants depending on model |
+| Cinematic pipeline | DFR, generated keyframes, spatial detailing, optional temporal refinement, EXR/HDR workflows | Strong high-resolution video generation; external editing/finishing needed | Primarily short T2V/I2V clips; less extensive production toolchain |
+| Synchronized audio | Native audio-video in same model and output | TI2V-5B does not generate synchronized audio; separate S2V workflow exists | No native synchronized audio in the cited CogVideoX models |
+| Speed / memory | Distilled path is the fast path; official minimum 32GB VRAM, 32GB RAM, 100GB free; A100 80GB/H100 recommended. 66GiB weights | TI2V-5B official single-GPU guidance: >=24GB VRAM with offload; 80GB for faster no-offload | CogVideoX1.5-5B Diffusers table reports from 10GB BF16 / 7GB INT8, but performance and quality are from older architecture; reported 5s generation ~1000s on A100 for one listed path |
+| Commercial use | Conditional LTX-2.x Community License; >=$10M revenue commercial entities need paid agreement | Wan2.2 repository states Apache-2.0 model license | CogVideoX model license permits research; commercial use requires registering for basic commercial license and is subject to visit cap |
+
+The CogVideoX memory and speed numbers vary significantly by model, pipeline, precision, and implementation; they are not directly comparable to LTX-2.5. No cross-model timing winner is declared.
+
+## Open-Higgsfield integration
+
+- LTX-2.5 remains a selectable local video model beside existing local models; the user can choose the model in the existing model picker.
+- The adapter calls the official `ltx_pipelines.distilled` CLI, not the old generic stable-diffusion.cpp video command.
+- It supports T2V and one-image conditioning, requests audio-video output, and validates MP4 video + audio streams using ffprobe before returning the file.
+- Wan2GP and other existing local model routes remain separate.
+- Weight downloads are deliberately disabled in the app's generic download endpoint for LTX-2.5. The dedicated download script runs the hardware gate first.
+- Engine/runtime and model paths can be overridden with `LTX25_HOME`, `LTX25_PYTHON`, and `LTX25_MODELS_DIR`.
+
+## Hardware gate result in the current execution environment
+
+Measured now: 3 CPU cores, 5.8 GiB RAM, about 30 GiB free disk, no `nvidia-smi`, PyTorch 2.10.0+cpu, CUDA unavailable.
+
+This host fails every LTX-2.5 minimum (32 GiB VRAM, 32 GiB RAM, 100 GiB free disk). The 66 GiB weights alone exceed current free storage. Therefore:
+- no model weights were downloaded;
+- no runtime install was attempted;
+- no LTX-2.5 video was generated;
+- no visual/audio superiority over Wan 2.2 is claimed.
+
+## Next validation gate
+
+On a machine meeting the official minimum, run:
+
+1. `scripts/install_ltx25_runtime.sh`
+2. Review and accept the model license on the official Hugging Face model page.
+3. `scripts/download_ltx25_weights.sh`
+4. Generate fixed 5-second 720p test clips using identical prompts/seeds for LTX-2.5 and Wan 2.2.
+5. Verify MP4 with ffprobe, extract frames, listen to generated audio, and score faces, identity continuity across cuts, camera motion, temporal artifacts, and prompt adherence. Record GPU, VRAM, runtime, peak memory, seed, model revision, and output hashes.
+6. Run a blind human comparison before changing the default model.
+
+## Important caveat
+
+The LTX-2.5 integration is prepared but not operational on the current host. A green unit test or model-picker entry is not proof of video generation.

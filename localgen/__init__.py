@@ -28,7 +28,7 @@ import hosted
 from providers import ProviderError
 from providers.base import Output
 
-from . import wan2gp
+from . import wan2gp, ltx25
 
 ROOT = Path(__file__).parent.parent
 MODELS_DIR = Path(os.environ.get("MODELS_DIR") or ROOT / "models").resolve()
@@ -222,26 +222,11 @@ MODELS = {
         ],
     },
     "local/ltx-2.5": {
-        "key": "ltx25", "label": "ltx-2.5", "creator": "Lightricks", "kind": "video", "steps": 30, "cfg_scale": 3.0,
-        "fps": 24, "frames": {2: 49, 5: 121}, "negative": "worst quality, low quality, blurry, distorted, artifacts",
-        "extra": ["--sampling-method", "euler"],
-        "end_image": False,
-        "license": "LTX-2.x Community License (companies with US$10 million or more in yearly revenue need a paid licence "
-                   "for commercial use) and the Gemma terms of use",
-        "files": [
-            _file("--diffusion-model", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
-                  "ltx-2.5-22b-dev-Q4_K_M.gguf", 13584703872,
-                  "29eee663a51f49981ecdcc40a4191b0a37b69d24544e863eedc05f7f2bca3f74"),
-            _file("--llm", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
-                  "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors", 26263858182,
-                  "ef7243612fdae7a75cb4d5cee9433e81380675fb6c213bd98ae74a9cd16561d1"),
-            _file("--vae", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
-                  "vae/ltx-2.5-video-vae-conv-bf16.safetensors", 1452269922,
-                  "685b06ee3d9b2039647698fc4ea33175112462fc374e2777312c907897dfce8d"),
-            _file("--audio-vae", "unsloth/LTX-2.5-GGUF", "ac3c540c6025903784336e99b2dc179385c4c3b7",
-                  "vae/ltx-2.5-audio-vae-bf16.safetensors", 364866540,
-                  "c52733d37f6a7fb7949c3dc0fb468c6cb2169e4d836983a73babb9f0d54837a5"),
-        ],
+        "key": "ltx25", "label": "ltx-2.5", "creator": "Lightricks", "kind": "video", "engine": "ltx25",
+        "steps": 8, "cfg_scale": 1.0, "fps": 24, "frames": {2: 49, 5: 121},
+        "modes": ["text_to_video", "image_to_video"], "end_image": False,
+        "license": "LTX-2.x Community License (separate from Apache-2.0 inference code; paid agreement required for commercial use by entities with annual revenue >= US$10M)",
+        "files": [],
     },
 }
 
@@ -359,9 +344,15 @@ def _wan2gp(slug: str) -> bool:
     return MODELS[slug].get("engine") == "wan2gp"
 
 
+def _ltx25(slug: str) -> bool:
+    return MODELS[slug].get("engine") == "ltx25"
+
+
 def installed(slug: str) -> bool:
     if _wan2gp(slug):
         return wan2gp.is_set()
+    if _ltx25(slug):
+        return ltx25.ready()
     if MODELS[slug]["kind"] == "video":
         return bool(video_engine() and shutil.which("ffmpeg"))
     return importlib.util.find_spec("stable_diffusion_cpp") is not None or bool(video_engine())
@@ -377,6 +368,15 @@ def _host(slug: str) -> dict:
     ready_to_use = installed(slug)
     video = MODELS[slug]["kind"] == "video"
     model = MODELS[slug]
+    if _ltx25(slug):
+        return {
+            "slug": slug, "provider": "LTX-2.5 · This computer",
+            "modes": model["modes"], "price": "Free, local weights", "price_value": 0 if ready_to_use else None,
+            "end_image": False, "ratios": ["16:9", "9:16", "1:1", "3:2", "2:3"],
+            "img_tiers": [], "img_qualities": [], "custom_size": "", "durations": [2.0, 5.0],
+            "ref_max_total_secs": None, "resolutions": ["720p"], "res_prices": None,
+            "ref_video_billed": False, "default_resolution": "720p", "img_formats": [],
+            "img_backgrounds": [], "img_format_text_only": False}
     if _wan2gp(slug):
         sizes = model["sizes"]
         return {
@@ -446,6 +446,8 @@ def ready(slug: str) -> bool:
 
 
 def status(slug: str) -> dict:
+    if _ltx25(slug):
+        return ltx25.status()
     files = MODELS[slug]["files"]
     done = 0
     for file in files:
@@ -516,6 +518,8 @@ def _download(slug: str) -> None:
 
 
 def start_download(slug: str) -> None:
+    if slug in MODELS and _ltx25(slug):
+        raise ProviderError("LTX-2.5 weights are intentionally not auto-downloaded. Run scripts/install_ltx25_runtime.sh and scripts/download_ltx25_weights.sh after the hardware preflight passes.", 400)
     if slug not in MODELS or not installed(slug):
         raise ProviderError("That local model is not available.", 400)
     with _download_lock:
@@ -536,6 +540,11 @@ def _usable(body: dict, kind: str) -> str:
     slug = str(body.get("model") or "")
     if slug not in MODELS or MODELS[slug]["kind"] != kind:
         raise ProviderError("That local model is not available.", 400)
+    if _ltx25(slug):
+        if not ltx25.ready():
+            report = ltx25.status()
+            raise ProviderError("LTX-2.5 is not ready: " + "; ".join(report["blockers"]), 400)
+        return slug
     if _wan2gp(slug):
         if not wan2gp.is_set():
             raise ProviderError("Tell the app where Wan2GP is first: use the box under the prompt.", 400)
@@ -632,6 +641,24 @@ def video_job(body: dict, local_file: Callable[[str], Optional[Path]]) -> dict:
     if body.get("input_references") or body.get("input_video_references") or body.get("input_audio_references"):
         raise ProviderError("This local model takes text, or a first and last frame, not reference files.", 400)
     model = MODELS[slug]
+    if _ltx25(slug):
+        image = None
+        if body.get("start_image_url"):
+            image = local_file(str(body["start_image_url"]))
+            if not image:
+                raise ProviderError("That picture is not in your library. Add it again.", 400)
+        try:
+            seconds = float(body.get("duration_secs") or 2)
+        except (TypeError, ValueError):
+            seconds = 2
+        ratio = str(body.get("aspect_ratio") or "16:9")
+        sizes = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (720, 720),
+                 "3:2": (1080, 720), "2:3": (720, 1080)}
+        seed = body.get("seed")
+        return {"slug": slug, "engine": "ltx25", "prompt": str(body.get("prompt") or ""),
+                "image": str(image) if image else None, "size": sizes.get(ratio, sizes["16:9"]),
+                "count": model["frames"][2 if seconds < 4 else 5], "fps": 24,
+                "seed": seed if isinstance(seed, int) else random.randrange(2**31)}
     if _wan2gp(slug):
         if model.get("modes") == ["image_to_video"] and not body.get("start_image_url"):
             raise ProviderError("This model makes a video from a picture: add a start frame.", 400)
@@ -704,6 +731,9 @@ async def _run(command: list[str], log_file: Path) -> None:
 
 async def generate_video(job: dict) -> Output:
     """Generate one model-dependent MP4. Audio is present only when the selected model produces it."""
+    if job.get("engine") == "ltx25":
+        async with _generating:
+            return await ltx25.generate(job)
     if job.get("engine") == "wan2gp":
         async with _generating:
             return await wan2gp.run(job["slug"], job)
