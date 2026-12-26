@@ -39,7 +39,7 @@ class LTX25AdapterTests(unittest.TestCase):
         ):
             command = ltx25.build_command(job, Path("/tmp/test.mp4"))
         idx = command.index("--image")
-        self.assertEqual(command[idx + 1:idx + 5], ["/tmp/ref.png", "0", "1.0", "replace"])
+        self.assertEqual(command[idx + 1:idx + 4], ["/tmp/ref.png", "0", "1.0"])
 
 
 if __name__ == "__main__":

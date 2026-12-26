@@ -170,8 +170,8 @@ def build_command(job: dict, output_path: Path) -> list[str]:
         "--spatial-upsampler-path", str(paths["spatial_upsampler"]),
         "--num-frames", str(int(job["count"])),
         "--frame-rate", str(float(job.get("fps", 24))),
-        "--height", str(int(job["size"][1])),
-        "--width", str(int(job["size"][0])),
+        "--height", str((int(job["size"][1]) // 32) * 32),
+        "--width", str((int(job["size"][0]) // 32) * 32),
         "--seed", str(int(job["seed"])),
         "--offload", "cpu",
         "--quantization", "fp8-cast",
@@ -179,7 +179,7 @@ def build_command(job: dict, output_path: Path) -> list[str]:
         "--prompt", str(job["prompt"]),
     ]
     if job.get("image"):
-        command += ["--image", str(job["image"]), "0", "1.0", "replace"]
+        command += ["--image", str(job["image"]), "0", "1.0"]
     return command
 
 

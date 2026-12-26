@@ -16,11 +16,11 @@ This is **not** a claim that LTX-2.5 has already beaten Wan 2.2 in a blind visua
 - Official hardware guide: https://docs.ltx.io/open-source-model/getting-started/system-requirements
 - Official model guide: https://docs.ltx.io/models/ltx-2-5
 
-The official distilled component pack (22B transformer, Gemma 4 12B LTX text encoder, video VAE, audio VAE, and spatial upscaler) is about **66 GiB**. The model page requires accepting its terms; a Hugging Face read token may be needed for gated access. This project does not store or request that token.
+The official Python Distilled pack (22B transformer, Gemma 4 12B LTX text encoder, video VAE, audio VAE, and spatial upscaler) is about **66 GiB** in the official Lightricks README. The current model card identifies the distilled transformer as an **8-step** schedule. The ComfyUI-only INT8/ConvRot checkpoint is not loadable by the official PyTorch `ltx-pipelines` CLI; it is not a drop-in smaller checkpoint for this adapter. The NVFP4 distilled checkpoint requires Blackwell / `ltx-kernels` when used through `ltx-pipelines`. For this project, BF16 plus official `fp8-cast`/CPU-offload is the supported local path; the weights are still large. The model page requires accepting its terms; a Hugging Face read token may be needed for gated access. This project does not store or request that token.
 
 ### License boundary
 
-The inference code is Apache-2.0. The weights are licensed separately under LTX-2.x Community License. Entities with annual revenue of at least US$10 million (aggregating affiliates and subsidiaries under common control) need a paid commercial agreement for commercial use. Other use restrictions apply below that threshold too. A no-cost commercial right is therefore conditional, not unconditional. The hosted API has separate pricing and terms; this integration calls the local official pipeline only.
+The inference code is Apache-2.0. The weights are licensed separately under LTX-2.x Community License. The model card states that entities below US$10 million annual revenue may use the weights for commercial and production purposes at no cost under this Community License; entities at or above US$10 million (aggregating affiliates and subsidiaries under common control) need a paid Commercial Use Agreement. This is not an unrestricted permissive license: Attachment A use restrictions still apply at every revenue level. The hosted API has separate pricing and terms; this integration calls the local official pipeline only.
 
 ## Comparison (evidence-based limits)
 
@@ -61,8 +61,8 @@ The model weights are **not Apache-2.0**. The current LTX-2.x Community License 
 
 Do not treat LTX-2.5 as an unrestricted free/commercial engine:
 - Entities with annual revenue of at least US$10 million (aggregated with controlled affiliates/subsidiaries) need a paid Commercial Use Agreement for commercial use.
-- Section 2.2's non-commercial exception excludes revenue-generating activity (direct or indirect), end-user-facing production use, and commercial model training/fine-tuning/distillation.
-- Attachment A item 20 prohibits using LTX-2.x in a product, service, or application that directly competes with Lightricks' commercial offerings or is designed to replace/substitute those offerings, without a separate commercial license. Because Open-Higgsfield is a video-generation studio, this clause is a material risk and must be resolved with Lightricks in writing before enabling LTX-2.5 for a public/commercial deployment. The $10M revenue threshold does not waive item 20.
+- Section 2.2 defines a narrow non-commercial exception; revenue-generating or end-user-facing use is not covered by that exception. That does **not** remove the separate no-cost commercial grant advertised for entities below US$10M, but those entities must still comply with all use-based restrictions.
+- Attachment A item 20 separately prohibits using LTX-2.x in a product, service, or application that directly competes with Lightricks' commercial offerings or is designed to replace/substitute those offerings, without a separate commercial license. Because Open-Higgsfield is a video-generation studio, this is a material licensing risk at any revenue level. Get written clarification/license clearance from Lightricks before enabling LTX-2.5 in the public-facing product; the US$10M threshold does not waive item 20.
 - Redistribution/hosting requires passing through the complete license and making its use restrictions enforceable; transparency/watermark/provenance safeguards must not be disabled.
 
 Accordingly, LTX-2.5 remains a **technical candidate / local evaluation adapter**, not the approved free-commercial default. Do not advertise or monetize LTX-backed generation until written licensing clearance is obtained. No API, trial credits, or cloud inference is used by this integration.
