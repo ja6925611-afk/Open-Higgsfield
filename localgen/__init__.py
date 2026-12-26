@@ -225,7 +225,7 @@ MODELS = {
         "key": "ltx25", "label": "ltx-2.5", "creator": "Lightricks", "kind": "video", "engine": "ltx25",
         "steps": 8, "cfg_scale": 1.0, "fps": 24, "frames": {2: 49, 5: 121},
         "modes": ["text_to_video", "image_to_video"], "end_image": False,
-        "license": "LTX-2.x Community License (separate from Apache-2.0 inference code; paid agreement required for commercial use by entities with annual revenue >= US$10M)",
+        "license": "LTX-2.x Community License (weights; separate from Apache-2.0 code). Under US$10M may use commercially subject to restrictions; >=US$10M requires paid agreement. Attachment A item 20 may require separate clearance for competing products.",
         "files": [],
     },
 }
