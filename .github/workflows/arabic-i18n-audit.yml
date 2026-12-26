@@ -10,7 +10,7 @@ permissions:
 jobs:
   audit-and-browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,6 +22,12 @@ jobs:
         with:
           node-version: "22"
       - run: python -m pip install --upgrade pip
+      - name: Install system audio tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
+          espeak-ng --version
+          espeak-ng --voices | awk 'NR == 1 || $2 == "ar"'
       - name: Install application dependencies
         run: python -m pip install -r requirements.txt
       - name: Security and dependency-license audit
@@ -36,17 +42,20 @@ jobs:
           npm init -y
           npm install --save-dev @playwright/test
           npx playwright install --with-deps chromium
-      - name: Python audit
+      - name: Python audit and real Arabic speech smoke test
         run: |
           python -m compileall -q .
           python -m unittest discover -s tests -p 'test_*.py' -v
           python scripts/i18n_audit.py
+          python scripts/test_espeak_ng_arabic.py --output artifacts/arabic-espeak-ng.wav
       - name: JavaScript syntax
         run: |
           find web -type f -name '*.js' ! -name 'i18n-*.js' -print0 | xargs -0 -n1 node --check
           find web/js -maxdepth 1 -type f -name 'i18n-*.js' -print0 | xargs -0 -n1 node --check
       - name: Browser tests
         run: npx playwright test
+      - name: Real app Arabic TTS UI test
+        run: npx playwright test --config=playwright.audio.config.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
