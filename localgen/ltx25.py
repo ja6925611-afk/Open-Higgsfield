@@ -71,13 +71,25 @@ def _gpu_info() -> list[dict]:
     return rows
 
 
-def hardware_report() -> dict:
+def hardware_report(require_model_space: bool = True) -> dict:
     gpus = _gpu_info()
     ram = _ram_gib()
+    disk_probe = MODEL_ROOT.parent
+    while not disk_probe.exists() and disk_probe != disk_probe.parent:
+        disk_probe = disk_probe.parent
     try:
-        free_disk = shutil.disk_usage(MODEL_ROOT.parent).free / (1024 ** 3)
+        free_disk = shutil.disk_usage(disk_probe).free / (1024 ** 3)
     except OSError:
         free_disk = 0.0
+    cuda_version = None
+    nvcc = shutil.which("nvcc")
+    if nvcc:
+        try:
+            cuda_out = subprocess.run([nvcc, "--version"], check=True, capture_output=True, text=True, timeout=10).stdout
+            match = re.search(r"release\s+(\d+\.\d+)", cuda_out)
+            cuda_version = match.group(1) if match else None
+        except (OSError, subprocess.SubprocessError):
+            cuda_version = None
     max_vram = max((gpu["vram_gib"] for gpu in gpus), default=0.0)
     blockers = []
     if not gpus:
@@ -86,10 +98,13 @@ def hardware_report() -> dict:
         blockers.append(f"GPU VRAM {max_vram:.1f} GiB; minimum documented requirement is {MIN_VRAM_GIB} GiB")
     if ram < MIN_RAM_GIB:
         blockers.append(f"System RAM {ram:.1f} GiB; minimum documented requirement is {MIN_RAM_GIB} GiB")
-    if free_disk < MIN_DISK_GIB:
+    if cuda_version is not None and tuple(map(int, cuda_version.split("."))) < (12, 7):
+        blockers.append(f"CUDA toolkit {cuda_version}; minimum documented version is 12.7")
+    if require_model_space and free_disk < MIN_DISK_GIB:
         blockers.append(f"Free storage {free_disk:.1f} GiB; reserve at least {MIN_DISK_GIB} GiB before weights")
     return {"gpus": gpus, "ram_gib": round(ram, 2), "free_disk_gib": round(free_disk, 2),
-            "minimums": {"vram_gib": MIN_VRAM_GIB, "ram_gib": MIN_RAM_GIB, "free_disk_gib": MIN_DISK_GIB},
+            "cuda_toolkit": cuda_version, "minimums": {"vram_gib": MIN_VRAM_GIB, "ram_gib": MIN_RAM_GIB,
+            "free_disk_gib_before_weights": MIN_DISK_GIB, "cuda": "12.7+"},
             "ready": not blockers, "blockers": blockers}
 
 
@@ -113,8 +128,8 @@ def weights_present() -> bool:
 
 
 def status() -> dict:
-    hardware = hardware_report()
     missing = [f"{role}: {path}" for role, path in model_paths().items() if not path.is_file()]
+    hardware = hardware_report(require_model_space=bool(missing))
     blockers = list(hardware["blockers"])
     if not runtime_installed():
         blockers.append(f"Official LTX runtime not installed at {LTX_HOME}")
@@ -196,4 +211,6 @@ async def generate(job: dict) -> Output:
 
 
 if __name__ == "__main__":
-    print(json.dumps(status(), ensure_ascii=False, indent=2))
+    state = status()
+    print(json.dumps(state, ensure_ascii=False, indent=2))
+    raise SystemExit(0 if state["hardware"]["ready"] else 2)

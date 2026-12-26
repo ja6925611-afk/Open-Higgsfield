@@ -652,8 +652,8 @@ def video_job(body: dict, local_file: Callable[[str], Optional[Path]]) -> dict:
         except (TypeError, ValueError):
             seconds = 2
         ratio = str(body.get("aspect_ratio") or "16:9")
-        sizes = {"16:9": (1280, 720), "9:16": (720, 1280), "1:1": (720, 720),
-                 "3:2": (1080, 720), "2:3": (720, 1080)}
+        sizes = {"16:9": (1280, 704), "9:16": (704, 1280), "1:1": (704, 704),
+                 "3:2": (1024, 704), "2:3": (704, 1024)}
         seed = body.get("seed")
         return {"slug": slug, "engine": "ltx25", "prompt": str(body.get("prompt") or ""),
                 "image": str(image) if image else None, "size": sizes.get(ratio, sizes["16:9"]),
