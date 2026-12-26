@@ -60,5 +60,8 @@ jobs:
         if: always()
         with:
           name: arabic-i18n-audit
-          path: artifacts/
+          path: |
+            artifacts/
+            test-results/
+            playwright-report/
           if-no-files-found: warn

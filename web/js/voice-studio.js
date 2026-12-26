@@ -51,6 +51,10 @@ function vstInit() {
       })[0];
       if (matched) VST.voice = matched; else if (VST.voices.length) VST.voice = VST.voices[0];
       vstRenderVoiceLabel();
+      // If the picker was opened while the asynchronous options request was in flight,
+      // refresh it once the offline voices have arrived.
+      var voiceModal = document.getElementById("vstVoiceModal");
+      if (voiceModal && voiceModal.classList.contains("open")) vstRenderVoiceModalGrid();
     }).catch(function() {});
   }
 }

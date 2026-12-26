@@ -14,6 +14,9 @@ test('Arabic offline TTS generates playable non-empty WAV from the real studio U
   const arabicVoice = (options.voices || []).find((voice) => voice.id === 'local-espeak-ar');
   expect(arabicVoice, 'Arabic eSpeak NG voice must be advertised by the running app').toBeTruthy();
   expect(arabicVoice.model).toBe('local/espeak-ng');
+  // Wait for the app's own asynchronous voice list, not only the independent API request above.
+  await page.waitForFunction(() => window.VST && VST.optionsLoaded &&
+    VST.voices.some((voice) => voice.id === 'local-espeak-ar'), null, { timeout: 15000 });
 
   await page.locator('#vstHero .st-change').click();
   const arabicTile = page.locator('#vstVoiceModalGrid .pls-voice-tile[data-id="local-espeak-ar"]');

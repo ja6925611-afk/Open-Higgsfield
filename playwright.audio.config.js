@@ -4,7 +4,8 @@ module.exports = defineConfig({
   testMatch: 'local-arabic-tts.spec.js',
   timeout: 60000,
   reporter: 'list',
-  use: { baseURL: 'http://127.0.0.1:8787', headless: true },
+  retries: 0,
+  use: { baseURL: 'http://127.0.0.1:8787', headless: true, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: {
     command: 'python app.py',
     url: 'http://127.0.0.1:8787/studio',
