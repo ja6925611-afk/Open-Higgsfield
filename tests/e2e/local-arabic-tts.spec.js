@@ -3,8 +3,7 @@ const { test, expect } = require('@playwright/test');
 test('Arabic offline TTS generates playable non-empty WAV from the real studio UI without an API key', async ({ page, request }) => {
   test.setTimeout(120000);
   await page.goto('/studio?kind=audio', { waitUntil: 'domcontentloaded' });
-  // Use the studio's own Audio control (not the top-nav link) to enter Voice Studio.
-  await page.locator('#kindAudio').click();
+  // The audio query parameter selects Voice Studio during the app's own boot sequence.
   await expect(page.locator('#stVoiceStudioView')).toBeVisible();
   await page.locator('#vstTabTts').click();
 
