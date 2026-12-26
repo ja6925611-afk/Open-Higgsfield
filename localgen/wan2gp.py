@@ -22,6 +22,7 @@ from typing import Optional
 import httpx
 
 import library
+from .media import validate_mp4
 from providers import ProviderError
 from providers.base import Output
 
@@ -169,8 +170,16 @@ async def _run_folder(value: str, model: dict, settings: dict) -> Output:
 
 def _output(content: bytes, name: str) -> Output:
     ext = name.rsplit(".", 1)[-1].lower()
-    kind = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp", "webm": "video/webm"}.get(ext, "video/mp4")
-    return Output(content=content, content_type=kind)
+    kind = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}.get(ext)
+    if kind:
+        return Output(content=content, content_type=kind)
+    if ext != "mp4":
+        raise ProviderError("Wan2GP must return an MP4 video file.", 500)
+    with tempfile.TemporaryDirectory() as folder:
+        candidate = Path(folder) / "result.mp4"
+        candidate.write_bytes(content)
+        validate_mp4(candidate)
+    return Output(content=content, content_type="video/mp4")
 
 
 # ── another computer, over MCP ───────────────────────────────────────────────────────────

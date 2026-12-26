@@ -17,6 +17,7 @@ from pathlib import Path
 
 from providers import ProviderError
 from providers.base import Output
+from .media import validate_mp4
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINE_HOME = Path(os.environ.get("ENGINE_HOME") or ROOT).resolve()
@@ -207,18 +208,7 @@ async def generate(job: dict) -> Output:
         detail = log_path.read_text(errors="replace")[-1600:] if log_path.is_file() else ""
         log.warning("LTX-2.5 failed (exit %s): %s", process.returncode, detail)
         raise ProviderError("LTX-2.5 did not produce a valid MP4. Check the local engine log.")
-    probe = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,codec_name",
-         "-of", "json", str(output)], check=True, capture_output=True, text=True, timeout=20,
-    )
-    metadata = json.loads(probe.stdout)
-    streams = metadata.get("streams", [])
-    if not any(stream.get("codec_type") == "video" for stream in streams):
-        raise ProviderError("LTX-2.5 output has no video stream.")
-    if not any(stream.get("codec_type") == "audio" for stream in streams):
-        raise ProviderError("LTX-2.5 output has no synchronized audio stream.")
-    if float(metadata.get("format", {}).get("duration") or 0) <= 0:
-        raise ProviderError("LTX-2.5 output has invalid duration metadata.")
+    validate_mp4(output, require_audio=True)
     return Output(content=output.read_bytes(), content_type="video/mp4")
 
 

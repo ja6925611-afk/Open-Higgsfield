@@ -29,6 +29,7 @@ from providers import ProviderError
 from providers.base import Output
 
 from . import wan2gp, ltx25
+from .media import validate_mp4
 
 ROOT = Path(__file__).parent.parent
 MODELS_DIR = Path(os.environ.get("MODELS_DIR") or ROOT / "models").resolve()
@@ -748,4 +749,5 @@ async def generate_video(job: dict) -> Output:
             await _run([shutil.which("ffmpeg"), "-loglevel", "error", "-i", str(raw), "-c:v", "libx264", "-crf", "18",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart", str(mp4)],
                        Path(folder) / "ffmpeg.log")
+            validate_mp4(mp4)
             return Output(content=mp4.read_bytes(), content_type="video/mp4")

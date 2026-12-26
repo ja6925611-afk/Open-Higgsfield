@@ -91,3 +91,14 @@ On a machine meeting the official minimum, run:
 ## Important caveat
 
 The LTX-2.5 integration is prepared but not operational on the current host. A green unit test or model-picker entry is not proof of video generation.
+
+
+## Production-output validation added on the development branch
+
+The local generation boundary validates media before returning success:
+- localgen/media.py requires an MP4 larger than 4 KiB, positive duration, a video stream with at least two decoded frames, and a complete FFmpeg decode.
+- LTX-2.5 additionally requires its promised audio stream.
+- Wan2GP video output must be MP4 and pass the same decode check; image outputs retain image MIME types.
+- The stable-diffusion.cpp video path validates the transcoded MP4 after conversion, rather than trusting the engine exit code alone.
+
+These checks are deterministic unit-tested with mocked ffprobe/FFmpeg responses. They are not a real model-generation benchmark. A real WAN 2.2 test still requires a compatible NVIDIA GPU, installed local engine, and model weights. No hosted API or trial credit is used.
