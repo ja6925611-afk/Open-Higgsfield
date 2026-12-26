@@ -90,6 +90,14 @@ def hardware_report(require_model_space: bool = True) -> dict:
             cuda_version = match.group(1) if match else None
         except (OSError, subprocess.SubprocessError):
             cuda_version = None
+    if cuda_version is None and shutil.which("nvidia-smi"):
+        try:
+            driver_out = subprocess.run([shutil.which("nvidia-smi")], check=True, capture_output=True,
+                                        text=True, timeout=10).stdout
+            match = re.search(r"CUDA Version:\\s*(\\d+\\.\\d+)", driver_out)
+            cuda_version = match.group(1) if match else None
+        except (OSError, subprocess.SubprocessError):
+            cuda_version = None
     max_vram = max((gpu["vram_gib"] for gpu in gpus), default=0.0)
     blockers = []
     if not gpus:
@@ -98,10 +106,14 @@ def hardware_report(require_model_space: bool = True) -> dict:
         blockers.append(f"GPU VRAM {max_vram:.1f} GiB; minimum documented requirement is {MIN_VRAM_GIB} GiB")
     if ram < MIN_RAM_GIB:
         blockers.append(f"System RAM {ram:.1f} GiB; minimum documented requirement is {MIN_RAM_GIB} GiB")
-    if cuda_version is not None and tuple(map(int, cuda_version.split("."))) < (12, 7):
-        blockers.append(f"CUDA toolkit {cuda_version}; minimum documented version is 12.7")
+    if cuda_version is None:
+        blockers.append("CUDA 12.7+ could not be verified from nvcc or nvidia-smi")
+    elif tuple(map(int, cuda_version.split("."))) < (12, 7):
+        blockers.append(f"CUDA version {cuda_version}; minimum documented version is 12.7")
     if require_model_space and free_disk < MIN_DISK_GIB:
         blockers.append(f"Free storage {free_disk:.1f} GiB; reserve at least {MIN_DISK_GIB} GiB before weights")
+    elif not require_model_space and free_disk < 5:
+        blockers.append(f"Free storage {free_disk:.1f} GiB; keep at least 5 GiB free for generation outputs")
     return {"gpus": gpus, "ram_gib": round(ram, 2), "free_disk_gib": round(free_disk, 2),
             "cuda_toolkit": cuda_version, "minimums": {"vram_gib": MIN_VRAM_GIB, "ram_gib": MIN_RAM_GIB,
             "free_disk_gib_before_weights": MIN_DISK_GIB, "cuda": "12.7+"},
